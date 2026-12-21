@@ -32,7 +32,7 @@ copy_app() {
     install -m 755 packaging/linux/nervepet "$dest/usr/bin/nervepet"
     install -m 644 packaging/linux/nervepet.desktop "$dest/usr/share/applications/nervepet.desktop"
     install -m 644 packaging/linux/nervepet.png "$dest/usr/share/icons/hicolor/512x512/apps/nervepet.png"
-    install -m 644 README.md LICENSE DATA_LICENSE.md "$dest/usr/share/doc/nervepet/"
+    install -m 644 README.md README.zh-CN.md LICENSE DATA_LICENSE.md "$dest/usr/share/doc/nervepet/"
     install -m 644 docs/AI_DIALOGUE.md docs/WINDOWS.md docs/REFACTOR.md \
            "$dest/usr/share/doc/nervepet/docs/"
     cp -a docs/img/. "$dest/usr/share/doc/nervepet/docs/img/"
