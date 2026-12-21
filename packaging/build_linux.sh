@@ -81,7 +81,7 @@ Architecture: amd64
 Installed-Size: $SIZE
 Depends: python3 (>= 3.10), python3-gi, python3-cairo, python3-numpy, python3-pil, python3-xlib, gir1.2-gtk-3.0, gir1.2-ayatanaappindicator3-0.1, fonts-noto-cjk, libssl3t64, libgomp1, libzstd1, zlib1g
 Maintainer: NervePet contributors <nervepet@localhost>
-Homepage: https://github.com/somsom10/desktop-fly-linux
+Homepage: https://github.com/BVT-IG/nervepet
 Description: living FlyWire connectome desktop pet with fixed tiny models
  NervePet is a desktop pet driven by a real 668-neuron FlyWire
  connectome simulation at 1 kHz. It bundles its two fixed character

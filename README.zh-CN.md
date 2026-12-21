@@ -4,7 +4,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![Tests](https://github.com/somsom10/desktop-fly-linux/actions/workflows/tests.yml/badge.svg)](https://github.com/somsom10/desktop-fly-linux/actions/workflows/tests.yml)
+[![Tests](https://github.com/BVT-IG/nervepet/actions/workflows/tests.yml/badge.svg)](https://github.com/BVT-IG/nervepet/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Data: CC BY-NC 4.0](https://img.shields.io/badge/Data-CC%20BY--NC%204.0-lightgrey.svg)](DATA_LICENSE.md)
 
@@ -56,7 +56,7 @@ sudo apt install python3-numpy python3-cairo python3-xlib python3-gi \
 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 发布构建产物可在
-[Releases](https://github.com/somsom10/desktop-fly-linux/releases) 页面获取。本地
+[Releases](https://github.com/BVT-IG/nervepet/releases) 页面获取。本地
 构建唯一的 `.deb`（内含两个 GGUF 模型和 `llama-server`）：
 
 ```sh

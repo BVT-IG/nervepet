@@ -4,7 +4,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![Tests](https://github.com/somsom10/desktop-fly-linux/actions/workflows/tests.yml/badge.svg)](https://github.com/somsom10/desktop-fly-linux/actions/workflows/tests.yml)
+[![Tests](https://github.com/BVT-IG/nervepet/actions/workflows/tests.yml/badge.svg)](https://github.com/BVT-IG/nervepet/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Data: CC BY-NC 4.0](https://img.shields.io/badge/Data-CC%20BY--NC%204.0-lightgrey.svg)](DATA_LICENSE.md)
 
@@ -64,7 +64,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full setup and verification
 workflow.
 
 Release artifacts, when published, are available on the
-[Releases](https://github.com/somsom10/desktop-fly-linux/releases) page. To build
+[Releases](https://github.com/BVT-IG/nervepet/releases) page. To build
 the single `.deb` locally (it bundles the two GGUF models and `llama-server`):
 
 ```sh

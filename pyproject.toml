@@ -13,9 +13,9 @@ keywords = ["flywire", "connectome", "drosophila", "desktop-pet", "spiking-neura
 dependencies = ["numpy>=1.24", "pycairo>=1.20", "PyGObject>=3.42", "python-xlib>=0.33", "Pillow>=9.0"]
 
 [project.urls]
-Homepage = "https://github.com/somsom10/desktop-fly-linux"
+Homepage = "https://github.com/BVT-IG/nervepet"
 Upstream = "https://github.com/DenisSergeevitch/desktop-fly"
-"Data license" = "https://github.com/somsom10/desktop-fly-linux/blob/main/DATA_LICENSE.md"
+"Data license" = "https://github.com/BVT-IG/nervepet/blob/main/DATA_LICENSE.md"
 
 [project.scripts]
 nervepet = "nervepet.cli:main"
