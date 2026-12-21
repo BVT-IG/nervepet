@@ -1,0 +1,13 @@
+LoafLM-10M-F32.gguf
+===================
+Author: exnivo
+Source: https://huggingface.co/exnivo/LoafLM-10M
+SHA-256: 8255358b776541d0e5ac4e8221f0eddaf28c62e9fc1647b2ec2798dcf2cff8ce
+
+Upstream license metadata: "other". The upstream repository does not currently
+contain a standalone LICENSE file. The NervePet project owner confirmed
+permission to use this model in NervePet on 2026-12-18.
+
+The upstream model card is the authoritative description of the model and its
+terms: https://huggingface.co/exnivo/LoafLM-10M . No additional license terms
+are asserted by this notice.

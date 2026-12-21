@@ -2,7 +2,7 @@
 
 **The code is MIT ([`LICENSE`](LICENSE)). The data is not.**
 
-`data/` is a symlink to [`upstream/data/`](upstream/data/), and the two JSON
+`data/` is a symlink to [`upstream/data/`](upstream/data/), and the two FlyWire JSON
 files it holds — `brain_points.json` (23,210 soma positions) and `circuit.json`
 (the 668-neuron circuit and its 18,968 signed synapses) — are derived from the
 FlyWire connectome (FAFB v783) and are licensed **CC BY-NC 4.0**

@@ -1,181 +1,296 @@
-# desktopfly (Linux) 🪰
+# NervePet
+
+**A Linux desktop pet driven by a real 668-neuron FlyWire connectome.**
+
+[English](README.md) | [简体中文](README.zh-CN.md)
 
 [![Tests](https://github.com/somsom10/desktop-fly-linux/actions/workflows/tests.yml/badge.svg)](https://github.com/somsom10/desktop-fly-linux/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Data: CC BY-NC 4.0](https://img.shields.io/badge/Data-CC%20BY--NC%204.0-lightgrey.svg)](DATA_LICENSE.md)
 
-A 3D fruit fly that lives on your Linux desktop — walking, grooming, sleeping and
-fleeing your cursor because a **live spiking simulation of the real FlyWire
-connectome** says so, not because an animation was triggered.
+![NervePet: 咕咕 and 初代小飞](docs/img/skins.png)
 
-![The fly crossing an editor to reach a drop of sugar](docs/img/fly-sugar.gif)
+NervePet is an open-source desktop companion for Linux. It is not a looping
+animation: a leaky integrate-and-fire (LIF) simulation of a real 668-neuron
+subset of the adult *Drosophila melanogaster* brain wiring diagram runs at
+1 kHz, and the pet's movements are produced by that circuit. A separate
+companionship layer turns firing rates into mood, dialogue, and a journal, but
+it never fabricates an escape or a body-state transition.
 
-*Ctrl+right-click leaves sugar; the odour steers the real DNa01/DNa02 and DNp09
-neurons and the fly walks over to feed. It is standing on the very neuron
-coordinates that drive it — `data/brain_points.json`.*
+This is a scientifically grounded, deliberately small model. The project is
+useful both as a desktop toy and as a readable, reproducible example of
+connecting a real connectome simulation to an interactive application.
 
-![The fly and a drop of sugar on a text editor](docs/img/fly.png)
+## Highlights
 
-This is a Linux port of [DenisSergeevitch/desktop-fly](https://github.com/DenisSergeevitch/desktop-fly),
-which is macOS-only (Cocoa + SceneKit). The original is kept verbatim in
-[`upstream/`](upstream/) as the reference; see [docs/PORT_PLAN.md](docs/PORT_PLAN.md)
-for what was translated, what was rewritten, and what Wayland makes impossible.
+- **A real circuit, not a script.** 668 neurons and 18,968 signed FlyWire
+  synapses, simulated at 1 kHz. The giant-fibre (GF) escape pathway is driven
+  by LC4/LPLC2 loom detection, with the ≈4 ms first-spike latency preserved
+  from the upstream model.
+- **Observable science.** The brain window shows 23,210 reconstructed soma
+  positions. Clicking a region injects current into the nearest circuit
+  neurons; clicking GF makes the pet escape through the real pathway.
+- **Local, private AI.** Two tiny fixed models, LoafLM-10M and
+  BeeLLM-Somnia 13M, run through a bundled `llama-server`. There is no model
+  import, no ONNX, no telemetry, no account, and no runtime network access.
+- **A body worth looking at.** Built-in characters 咕咕 and 初代小飞 are drawn
+  procedurally with cairo. Custom characters combine body, head, eyes, four
+  legs, tail, wings, pattern, and accessory parts.
+- **Companionship that accumulates.** Petting, treats, and play raise mood and
+  bond, unlock achievements, and write a local journal that is saved
+  atomically.
+- **Reproducible checks.** Two upstream-derived simulation suites plus 26
+  headless pet tests protect the neural/body parity and the interaction layer.
 
-## What's real
+## Quick start
 
-Unchanged from upstream — the port uses the same derived data files:
-
-- **23,210 real neuron soma positions** (of 139,255 in FlyWire v783) render the
-  rotating brain window, coloured by super-class.
-- **A 668-neuron circuit with 18,968 real synaptic connections** (signed by
-  neurotransmitter prediction) runs as a 1 kHz leaky-integrate-and-fire sim:
-  LC4 (104) + LPLC2 (210) looming detectors, DNp01/Giant Fiber (2), DNa01+DNa02
-  steering (4), DNp09 walking (2), DNg11 grooming (6), MDN backward (4),
-  DNp02/04/11 escape-wing (6), plus their 330 strongest partners.
-- **Escape is not scripted.** Your cursor's approach becomes looming input to the
-  real LC4/LPLC2 cells, and the fly takes off only when the Giant Fiber actually
-  spikes through its real synapses. In this port's `--simtest`, an abrupt loom
-  produces the first GF spike at **4 ms** — the same latency upstream documents,
-  and the same order as the real animal.
-
-The body is procedural: FlyWire is a *brain* connectome, so no body geometry
-exists to port.
-
-## Requirements
-
-Ubuntu 24.04 / GNOME 46 on X11 or Wayland (XWayland). Everything needed ships
-with Ubuntu:
+Requirements: Ubuntu 24.04+ (X11, or Wayland through XWayland), Python 3.10+,
+GTK 3, and the system packages listed below. No GPU is required.
 
 ```sh
 sudo apt install python3-numpy python3-cairo python3-xlib python3-gi \
-                 python3-pil gir1.2-ayatanaappindicator3-0.1
+                 python3-pil gir1.2-ayatanaappindicator3-0.1 fonts-noto-cjk
 ```
 
-No `python3-gi-cairo` needed — the renderer deliberately avoids the GI/cairo
-bridge (see [docs/PORT_PLAN.md](docs/PORT_PLAN.md#rendering)).
-
-## Run
+Run from a checkout:
 
 ```sh
-git clone https://github.com/somsom10/desktop-fly-linux.git
-cd desktop-fly-linux
-./run.sh                    # fly + brain window, on the primary monitor
-./run.sh --monitor 1        # pick a monitor (--list-monitors to see them)
-./run.sh --no-brain         # fly only
+./run.sh
 ```
 
-A 🪰 appears in the tray; quit from there, or Ctrl-C the terminal.
+The launcher clears snap-editor GTK environment conflicts; prefer `./run.sh`
+over calling `python3 -m nervepet` directly from a snap-packaged terminal.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full setup and verification
+workflow.
 
-> **Running from a snap-packaged editor terminal?** Use `./run.sh`, not
-> `python3 -m desktopfly`. Some snaps export `GTK_PATH` and related variables
-> pointing at their bundled GTK, which can make system PyGObject fail on import.
-> `run.sh` goes through `tools/desnap.sh`, which removes those conflicts.
+Release artifacts, when published, are available on the
+[Releases](https://github.com/somsom10/desktop-fly-linux/releases) page. To build
+the single `.deb` locally (it bundles the two GGUF models and `llama-server`):
 
-## Controls (tray 🪰)
+```sh
+./packaging/build_linux.sh
+```
 
-| item | effect |
+The source repository intentionally does not store model weights. The release
+package does, under the notices in [docs/AI_DIALOGUE.md](docs/AI_DIALOGUE.md).
+
+## Use it
+
+| Action | Result |
 |---|---|
-| Pause / Resume | freeze the world |
-| Show/Hide Brain | toggle the live brain window |
-| Escape Test (loom) | inject a looming stimulus, watch the GF fire |
-| Move to Next Display | hop the fly across monitors (multi-monitor only) |
-| Leave Sugar at Cursor | drop sugar where the pointer is |
-| Clear Sugar | remove every drop (or click a drop to wipe just that one) |
-| Add / Remove Fly | extra flies (only fly #1 carries the brain) |
-| Scare Flies | startle everyone |
+| Left-click the pet | Pet it. Mood, bond, and a short reaction. |
+| Drag | Carry it; it lands and settles. |
+| Right-click | Small context menu. |
+| Ctrl + right-click | Place a star cookie at the cursor. |
+| Click a cookie / bubble | Remove it; the pet may find it through its odour field. |
+| Tray → Brain | Open the live connectome viewer; click to stimulate. |
+| Tray → Journal | Open the local journal and live neural readouts. |
+| Tray → Character Studio | Build a custom character from parts; manage recovery. |
+| Tray → AI Models | Switch between LoafLM-10M and BeeLLM-13M. |
+| Tray → AI Speech | Toggle local AI dialogue at runtime. |
 
-## Sugar
-
-**Ctrl + right-click anywhere** leaves a drop of sugar on the screen (or use the
-tray menu). **Click a drop to wipe it up.** Only the bead itself is clickable —
-a click a few pixels away passes straight through to whatever is underneath, so
-drops never get in your way. The fly smells it, walks over, extends its proboscis and feeds until
-it is full; then it grooms, as flies do after a meal, and ignores sugar for a few
-minutes while it is sated. Escape always outranks a meal — startle it mid-feed
-and it takes off.
+Useful flags:
 
 ```sh
-./run.sh --sugar-modifier super   # or shift / alt / none
+./run.sh --no-llm          # force the fixed Chinese dialogue bank
+./run.sh --brain           # open the brain window at startup
+./run.sh --skin fly        # start with 初代小飞
+./run.sh --skin capybara   # start with 咕咕
+./run.sh --pettest         # headless companion checks (26)
 ```
 
-Ctrl+right-click is taken by a passive X **button grab**, so it does not also
-reach the app underneath — no stray context menu. Plain right-click is
-completely unaffected; only that one combination is grabbed.
+## How it works
 
-Two caveats. `--sugar-modifier none` cannot use a grab (it would swallow every
-right-click on the system), so it falls back to watching raw input, where the
-modifier check is unreliable. And like every other window-related sense here,
-the grab only covers **X11/XWayland** surfaces — Ctrl+right-click over a native
-Wayland window (the GNOME desktop background, for instance) will not register.
-The tray's *Leave Sugar at Cursor* always works.
-
-### What's real about it
-
-Approach is real; taste is not. Specifically:
-
-- **Real**: the odour bearing is injected as current onto the actual
-  **DNa01/DNa02** steering neurons and the actual **DNp09** walking command
-  neuron. The turn and the gait that follow are produced by the real network
-  through real synapses — the same way upstream's cursor→looming pathway works.
-- **Modeled**: the odour field, its falloff, and the decision to start feeding
-  on contact.
-
-That split is forced, and it was checked rather than assumed. The 668-neuron
-circuit is an escape/steering/locomotion circuit; its 16 `sensory` partners are
-**all mechanosensory** (the wind/Johnston's-Organ pathway that feeds the giant
-fiber). FlyWire v783 *does* contain **334 gustatory neurons**, but scanning all
-3.87 M connection rows shows they make **zero synapses onto any of the 668
-circuit neurons** — they project into SEZ feeding circuitry instead. A genuine
-sugar pathway would mean extracting a second circuit, not extending this one.
-
-**The brain window is interactive**: hovering pauses the rotation; clicking a
-region stimulates the ~60 nearest circuit neurons for 400 ms. The fly's reaction
-is whatever the real network does downstream — click the Giant Fiber and it
-escapes, click DNg11 and it grooms.
-
-## Diagnostics
-
-```sh
-./run.sh --simtest          # circuit invariants: GF silent at rest, 4 ms loom latency, ...
-./run.sh --behaviortest     # 21 end-to-end checks: 17 upstream + 4 sugar
-./run.sh --snapshot f.png   # offscreen fly render
-./run.sh --brainshot b.png  # offscreen brain render
+```text
+cursor / clock / idle / odour
+          │  sensory currents
+          ▼
+668-neuron LIF circuit at 1 kHz
+          │  firing rates, GF spikes
+          ▼
+Fly state machine: walk, groom, feed, sleep, fly
+          │  pose + state
+          ▼
+PetRenderer (cairo)       PetSoul (mood, dialogue, journal)
 ```
 
-The simulation suite and all 17 upstream behavior checks are ported
-check-for-check and pass. Four additional checks cover sugar, for 21 behavior
-checks in total. The suites are seeded by default so failures are reproducible;
-upstream runs them unseeded, where three checks are genuinely flaky. See
-[docs/PARITY.md](docs/PARITY.md).
+The scientific core is in `nervepet/simcore/` and `nervepet/body/`. The pet
+layer (`nervepet/pet/`) and platform layer (`nervepet/platform/`) sit on top.
+The brain viewer uses 23,210 soma positions from FlyWire v783; the interactive
+circuit itself uses 668 of those neurons. See
+[docs/PARITY.md](docs/PARITY.md) for the measured real-versus-modelled split.
 
-## Desktop ecology on Linux
+### Real circuit vs. modelled interaction
 
-| sense | macOS | here |
+| Observation | Real connectome | Modelled / interactive layer |
 |---|---|---|
-| window terrain / looms | `CGWindowListCopyWindowInfo` | EWMH `_NET_CLIENT_LIST` |
-| user idle, sleep | `CGEventSource` | `org.gnome.Mutter.IdleMonitor` |
-| typing as vibration | keyDown-only idle query | idle reset without pointer motion |
-| clicks as substrate taps | global event monitor | XInput2 raw button events |
-| temperature | `ProcessInfo.thermalState` | `/sys/class/thermal` |
+| Startle escape | Giant fibre → escape motor neurons | — |
+| Loom detection | LC4/LPLC2 + delayed inhibition | Cursor motion → loom current |
+| Steering / walking | DNa01/DNa02, DNp09 | Odour and cursor bearing → sensory current |
+| Grooming | DNg11 | — |
+| Sleep / arousal | Circuit baseline and gating | Idle time, clock, stimulation |
+| Cookie contact / feeding | DNa/DNp09 produce approach | Contact taste and satiety are modelled |
+| Bubble pursuit | Same appetitive steering pathway | Bubble, reward, and play state are interactive |
+| Petting, hearts, speech bubbles | — | Companionship layer; mood/bond and sensory gain only |
+| GF ring/arc | Real GF spike (≈0.4 s visual) | — |
 
-Circadian rhythm, sleep, grooming-after-waking and thermal tempo all work as
-upstream. **Native Wayland windows are invisible** to the terrain and tap senses
-— no unprivileged Wayland client can enumerate other windows or observe their
-input. X11/XWayland apps work fully. Details and options in
-[docs/PORT_PLAN.md](docs/PORT_PLAN.md#known-limitations).
+The simulation never fakes a GF spike or a body-state transition. The
+interaction layer may scale sensory gain (for example, while being petted or
+carried), but it does not choose "escape now" for the circuit.
 
-## Development
+## AI dialogue
 
-This Linux port was created with Claude Code, which produced much of the
-implementation and documentation under the repository owner's direction. The
-upstream source is preserved for comparison, and the verification process is
-documented in [docs/PARITY.md](docs/PARITY.md). See
-[CONTRIBUTING.md](CONTRIBUTING.md) for development notes.
+The dialogue layer is intentionally separate from the body:
 
-## Licence
+- AI chooses **what to say**, never what the body does.
+- With AI enabled, roughly 75% of speech is free model output and 25% comes
+  from the fixed Chinese bank. When AI is off or unavailable, the fixed bank
+  is the fallback.
+- A custom character can add a flat list of extra lines. Those lines join the
+  same fixed-line pool and are drawn with equal probability; the shared 200+
+  lines remain reachable.
+- Models are fixed and bundled in the release package: LoafLM-10M (default,
+  license `other`, project owner confirmed use) and BeeLLM-Somnia 13M
+  (Apache-2.0), both run by llama.cpp on `127.0.0.1`.
+- The AI does not write to the simulation, drive legs or wings, or trigger GF.
+  No telemetry is sent anywhere.
 
-Port and original code are **MIT** — see [`LICENSE`](LICENSE). The files in
-`data/` are *not*: they are derived from FlyWire (FAFB v783) and are
-**CC BY-NC 4.0**, so the repository as a whole is non-commercial. See
-[`DATA_LICENSE.md`](DATA_LICENSE.md). If you use this, cite:
+See [docs/AI_DIALOGUE.md](docs/AI_DIALOGUE.md) for model cards, sampling,
+licensing, and privacy details.
 
-- Dorkenwald, S. et al. *Neuronal wiring diagram of an adult brain.* Nature 634, 124–138 (2024).
-- Schlegel, P. et al. *Whole-brain annotation and multi-connectome cell typing of Drosophila.* Nature 634, 139–152 (2024).
+## Character system
+
+Built-in characters are **咕咕** (capybara) and **初代小飞** (the original fly).
+The fly is locked. 咕咕 can be hidden and restored.
+
+Custom characters are assembled from independent parts:
+
+- body: 6 shapes
+- head: 6 shapes
+- eyes: 8 styles
+- legs: 6 styles (always four leg slots, driven by the 668-neuron gait)
+- tail: 7 styles
+- wings: 6 styles
+- pattern: 8 styles
+- accessory: 7 styles
+
+Cute, dark, and abstract are **attributes of individual parts**, not whole-
+character presets. A custom character can mix them freely. Characters are
+stored as JSON under `~/.local/share/nervepet/characters/`; deleted custom
+characters go to a bounded recovery station (12 items / 8 MB). See
+[docs/PET_DESIGN.md](docs/PET_DESIGN.md) for the data model and design.
+
+## Tests and reproducibility
+
+```sh
+./run.sh --simtest          # 6 circuit invariants
+./run.sh --behaviortest     # 21 simulation-to-body checks
+./run.sh --pettest          # 26 headless pet checks
+python3 tools/entropy_report.py
+python3 tools/bench_runtime.py
+```
+
+The simulation and body suites are seeded by default (`DEFAULT_SEED =
+20260821`) so failures are reproducible. `--pettest` runs without a display or
+GTK and covers journals, achievements, petting/feeding/play, dialogue,
+modular parts, migration, recovery, custom lines, and the neural-visual
+boundary. CI runs all three suites on Ubuntu. See
+[docs/REFACTOR.md](docs/REFACTOR.md) for the engineering-entropy metric and
+the current result.
+
+## Scientific scope and limitations
+
+NervePet is **not** a whole-brain simulation, a biophysical Hodgkin–Huxley
+model, or a learning system. Its scope is deliberately narrow:
+
+- The interactive circuit is a 668-neuron subset of FlyWire v783; the brain
+  viewer's 23,210 somas are a larger anatomical reference set. The full
+  FlyWire connectome is much larger.
+- Neurons are leaky integrate-and-fire units at 1 kHz, not detailed
+  compartmental models. Synaptic weights and morphology are simplified.
+- Sensory transduction, contact taste, satiety, play rewards, and the pet's
+  behavioural state machine are modelled around the circuit.
+- The two dialogue models are very small character models. Their output is
+  often random or nonsensical by design; they are not assistants.
+- The characters are original procedural art inspired by popular animal
+  characters; they are not official assets and are not affiliated with any
+  rights holder.
+- The Linux desktop layer uses X11/XWayland and GTK. Windows is not currently
+  supported; see [docs/WINDOWS.md](docs/WINDOWS.md) for the backend work that
+  would be required.
+
+The code is MIT-licensed. The FlyWire-derived data under `upstream/data/` is
+**CC BY-NC 4.0** and is therefore for non-commercial use; see
+[DATA_LICENSE.md](DATA_LICENSE.md). Model licenses are documented separately.
+
+## Project layout
+
+```text
+nervepet/
+├── simcore/          # FlyWire data loader, LIF simulation, signal builder
+├── body/             # fly state machine and gait model
+├── pet/              # skins, parts, characters, profile, soul, dialogue, AI
+├── render/           # cairo pet/brain/cookie renderers
+├── platform/         # Linux overlay, GTK windows, tray, desktop senses
+├── world/            # odour field and treats/toys
+├── tests/            # simtest, behaviortest, pettest
+├── app.py            # runtime wiring and main loop
+└── cli.py            # command-line entry points
+packaging/            # .deb and launcher
+docs/                 # design, parity, AI, Windows, refactor notes
+tools/                # art generation, benchmarks, entropy report, checks
+upstream/             # untouched macOS reference implementation
+```
+
+## Data, licenses, and citation
+
+- **Code:** MIT; see [LICENSE](LICENSE).
+- **FlyWire-derived data:** CC BY-NC 4.0; see
+  [DATA_LICENSE.md](DATA_LICENSE.md) and `upstream/data/`.
+- **Dialogue models:** LoafLM-10M (`other`; project owner confirmed use) and
+  BeeLLM-Somnia 13M (Apache-2.0). llama.cpp is MIT. Details and notices are in
+  [docs/AI_DIALOGUE.md](docs/AI_DIALOGUE.md).
+
+If you use this work, please cite the FlyWire publications:
+
+- Dorkenwald, S. et al. *Neuronal wiring diagram of an adult brain.*
+  Nature 634, 124–138 (2024).
+- Schlegel, P. et al. *Whole-brain annotation and multi-connectome cell
+  typing of Drosophila.* Nature 634, 139–152 (2024).
+
+The macOS reference project is
+[DenisSergeevitch/desktop-fly](https://github.com/DenisSergeevitch/desktop-fly),
+preserved unmodified under `upstream/`. The Linux port lives in this
+repository. NervePet is not an official FlyWire or Janelia project.
+
+## Contributing
+
+Contributions are welcome from developers, neuroscientists, designers, and
+anyone who wants a more honest desktop pet. Please read
+[CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+Good contributions include:
+
+- a new modular character part, or a clearer part renderer;
+- a bug fix with a focused regression check;
+- a documented improvement to the real-versus-modelled boundary;
+- a reproducibility or packaging improvement;
+- accessible documentation or a translation.
+
+Please do not edit `upstream/`; it is the parity reference. Keep the
+"presentation must not fabricate neural events" invariant. Run the three test
+suites and the entropy report before submitting.
+
+## Acknowledgements
+
+NervePet builds on the open FlyWire connectome data and on the original
+DesktopFly project by Denis Shiryaev. It also thanks everyone who reports a
+bug, writes a test, draws a part, or improves an explanation. The project is
+maintained in public and is intended to be readable, testable, and useful to
+the people who study or simply enjoy small living systems.
+
+---
+
+**One-sentence summary:** a desktop pet whose escape, steering, walking, and
+grooming are produced by a real 668-neuron connectome running at 1 kHz, wrapped
+in a local, privacy-respecting companionship layer.

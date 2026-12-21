@@ -1,5 +1,12 @@
 # Test parity with upstream
 
+> **After the pet conversion.** The connectome simulation and the `Fly`
+> behaviour state machine are unchanged, so the two upstream-derived suites
+> below still guard them. The pet layer adds `--pettest` (19 headless checks);
+> it reads `Fly` state and the sim's firing rates but never drives them. See
+> the last section.
+
+
 Upstream's `CLAUDE.md` calls its two suites "the ground truth" and requires both
 to pass after any change to sim or behaviour code. Both are ported check for
 check, and both pass.
@@ -123,3 +130,23 @@ its own, so it does not behave like a homing missile.
 With no sugar on screen every sugar input is zero and guarded by the same
 `> 0.001` tests as upstream's other sensory inputs, so the simulation is
 bit-identical to the faithful port.
+
+## Pet layer: `--pettest` — 19 headless checks
+
+The pet layer is new, so it gets its own suite rather than changing the
+upstream parity suites. It is deterministic, needs no display and no GTK:
+
+| group | checks |
+|---|---|
+| persistence | profile round-trips through disk; day rollover writes a diary summary; achievements unlock once; bond level/progress |
+| soul | pet/feed/play reactions update the soul; a companion works without a persistent profile; wardrobe switch remembers seen skins and unlocks the badge |
+| effects | particle field spawns/ages/draws; CJK bubble text renders through Pillow |
+| world | a toy attracts via the odour field but is never edible; treats are edible |
+| artwork | all eight skins draw distinct art with an in-bounds hit ellipse; state changes animate every skin; speech bubble is above the pet; petting changes the face; renderer factory covers the wardrobe |
+| dialogue | 29 groups / 203 lines with the missing-you and neural-line groups; character-specific identity lines; sleeping dream-talk; LLM reply filter allows free speech but rejects prompt echoes, AI self-reference and repeated sentences; AI body note uses recent body events |
+| neural rendering | high neural rates add no continuous visual change; a giant-fibre startle draws the transient electric ring/arcs |
+
+What the suite deliberately does **not** cover: compositor stacking, XShape
+input regions, pointer grabs, tray icons, the journal GTK window, or starting a
+real local LLM server. Those still require a live desktop or an installed
+LoafLM-10M / BeeLLM-13M model, as they did in the original port.

@@ -29,5 +29,7 @@ jobs:
         run: PATH=/usr/bin:/bin ./run.sh --simtest
       - name: Run behavior checks
         run: PATH=/usr/bin:/bin ./run.sh --behaviortest
+      - name: Run pet checks
+        run: PATH=/usr/bin:/bin ./run.sh --pettest
       - name: Build the Python wheel
         run: /usr/bin/python3 -m pip wheel . --no-deps --no-build-isolation --wheel-dir /tmp/wheels

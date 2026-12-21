@@ -1,4 +1,4 @@
-# DesktopFly → Linux: port plan and record
+# desktop-fly → NervePet: Linux port and pet conversion
 
 Upstream is ~2,550 lines of Swift across five files plus `etl.py` and derived
 data. The port splits cleanly into three layers of very different difficulty,
@@ -10,28 +10,33 @@ and that split drove the whole plan.
 | behaviour | `FlyModel.swift` | easy | direct translation | **done, validated** |
 | rendering | SceneKit/Metal | medium | rewrite: analytic 2D renderer | **done** |
 | desktop ecology | Cocoa/CGWindowList | hard | rewrite on X11/XWayland + D-Bus | **done, with limits** |
+| pet layer | — | medium | original cairo skins + persistent soul + journal | **done** |
 
 ## Layout
 
 ```
-pretty_fly/
+nervepet/
 ├── run.sh                     launcher (scrubs the VS Code snap env)
 ├── data -> upstream/data      the CC BY-NC 4.0 derived FlyWire files
 ├── upstream/                  pristine clone of the macOS original (reference)
-├── desktopfly/
-│   ├── cli.py                 --simtest/--behaviortest/--snapshot/--brainshot
-│   ├── app.py                 Coordinator + AppDelegate equivalent
+├── nervepet/
+│   ├── cli.py                 modes + offscreen snapshots
+│   ├── app.py                 Coordinator + pet interactions
 │   ├── simcore/               data.py, lif.py, signals.py   <- the connectome
 │   ├── body/                  model.py (skeleton), fly.py (behaviour)
-│   ├── render/                geometry.py, fly_renderer.py, brain_renderer.py
-│   ├── platform/              overlay, brain_window, tray, environment, taps
-│   └── tests/                 simtest.py, behaviortest.py
-├── tools/                     desnap.sh, shot.sh, overlay_check.py, flakiness.py
-└── docs/                      PORT_PLAN.md, PARITY.md
+│   ├── pet/                   skins, soul, profile, particles
+│   ├── render/                fly / three pet skins / treat / bubble / brain
+│   ├── platform/              overlay, journal, brain_window, tray, environment
+│   ├── world/                 sugar.py (edible treats + non-edible toy)
+│   └── tests/                 simtest.py, behaviortest.py, pettest.py
+├── tools/                     desnap, shot, overlay_check, flakiness, make_art
+└── docs/                      PORT_PLAN.md, PARITY.md, PET_DESIGN.md
 ```
 
-`upstream/` is never edited. `desktopfly/` mirrors upstream's file boundaries so
-the two can be diffed by eye when upstream moves.
+`upstream/` is never edited. `simcore/` and `body/` mirror upstream's file
+boundaries so the two can be diffed by eye when upstream moves. The new `pet/`
+and `platform/journal.py` layers are described in
+[`PET_DESIGN.md`](PET_DESIGN.md).
 
 ## The simulation
 
@@ -89,6 +94,29 @@ normalised body-Y spans, and are drawn along the **body axis** — not the
 projected ellipse's major axis, which coincides only when the fly happens to be
 axis-aligned.
 
+### Pet rendering
+
+The three headliner skins are original cairo vector art drawn in a local
+"feet at the origin" frame. `Pose` is built once per frame from `Fly` state
+(walking, grooming, sleeping, feeding, flying, altitude, heading) plus the
+optional `PetSoul` expression state, and every skin consumes the same `Pose`.
+The artwork lives in `render/pet_renderer.py`; there are no bitmaps and no
+character assets.
+
+Each pet gets a 300×300 ARGB tile with the feet at `(150, 228)`: the empty
+space above the head is reserved for speech bubbles and hearts, and the input
+shape is an ellipse around the pet rather than the whole tile. The original fly
+skin wraps `FlyRenderer` in the same interface. Bubbles use Pillow to shape CJK
+text (cairo's toy text API has no reliable fallback), then the RGBA bitmap is
+converted to premultiplied ARGB32 and painted with the rest of the tile.
+
+The renderer accepts an optional read-only neural telemetry dict for API
+stability, but deliberately ignores it for continuous visuals: there is no
+aura, pulse ring, body shake, pupil/gaze change or stride change. The only
+neural-ish effect is a transient electric ring and arcs for about 0.4 s after a
+real giant-fibre spike; that is driven by `soul.startled`. These values never
+write back to `LIFSim`.
+
 ### Why no GI/cairo bridge
 
 `python3-gi-cairo` is deliberately not required. That
@@ -108,14 +136,16 @@ On GNOME/Wayland:
   protocol is unavailable. The port therefore targets **XWayland**
   (`GDK_BACKEND=x11`), where an **override-redirect** window bypasses the window
   manager and Mutter stacks it above ordinary windows. Verified by screenshot.
-- **Per-fly windows, not full-screen.** Painting a 1920×1880 ARGB surface every
-  frame to show a 40 px fly is wasteful, so each fly gets its own 160×160 window
+- **Per-pet windows, not full-screen.** Painting a 1920×1880 ARGB surface every
+  frame to show one pet is wasteful, so each pet gets its own 300×300 window
   that is *moved* to follow it. Render cost becomes independent of screen size.
 - **Click-through** is an empty XShape *input* region. This must be applied
   **after** the window maps: GDK rewrites the input shape during map, so a shape
   set in the `realize` handler is silently discarded. That bug was caught by
   querying `shape_get_rectangles` rather than by assuming it worked — without
-  the fix, a 160×160 square would have swallowed clicks wherever the fly went.
+  the fix, a square would have swallowed clicks wherever the pet went. The pet
+  layer uses a scanline-approximated ellipse so pats and drags only hit the
+  animal, while the bubble area stays click-through.
 
 ## Known limitations
 
@@ -123,7 +153,7 @@ On GNOME/Wayland:
 clients only, and XInput2 raw events only report input routed through XWayland.
 No unprivileged Wayland client can enumerate other clients' geometry or observe
 their input — the protocol deliberately has no such capability. Consequences:
-the fly cannot land on a native Wayland window's top edge, is not startled by a
+the pet cannot land on a native Wayland window's top edge, is not startled by a
 click into one, and does not react to it appearing. X11/XWayland apps (including
 VS Code and most Electron apps) work fully.
 
@@ -132,10 +162,10 @@ The only ways around this are a **GNOME Shell extension** (full window access vi
 GJS/Clutter and running the 1 kHz loop out-of-process over D-Bus to avoid
 stuttering the compositor) or running a plain X11 session.
 
-**Fractional scaling softens the fly.** On a monitor at scale 1.0 the fly is
+**Fractional scaling softens the pet.** On a monitor at scale 1.0 the pet is
 pixel-exact. On a fractionally-scaled monitor (this machine's laptop panel is
 2880×1800 shown at 1280×800, i.e. 2.25×) Mutter renders XWayland content at
-logical resolution and upscales it, so the fly is slightly soft there. Nothing
+logical resolution and upscales it, so the pet is slightly soft there. Nothing
 the app can do about it from inside the X window; the system-level option is
 Mutter's `xwayland-native-scaling` experimental feature, which is the user's
 call because it affects every X11 app.

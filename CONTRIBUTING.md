@@ -1,90 +1,128 @@
-# Contributing to desktopfly (Linux)
+# Contributing to NervePet
 
-Thanks for helping with the Linux port of
-[`DenisSergeevitch/desktop-fly`](https://github.com/DenisSergeevitch/desktop-fly).
-The macOS original is kept verbatim in `upstream/` and should not be edited: it
-is the reference used to check behavioral parity. Its `CLAUDE.md` documents the
-original project's invariants and tuning details, which still apply because
-`simcore/` and `body/` are direct translations of that code.
+Thank you for helping the neural desktop pet. Contributions are welcome from
+developers, neuroscientists, designers, packagers, technical writers, and
+translators.
 
-## Development provenance
+The macOS original
+[`DenisSergeevitch/desktop-fly`](https://github.com/DenisSergeevitch/desktop-fly)
+is kept verbatim in `upstream/` and must not be edited: it is the parity
+reference for `simcore/` and `body/`. The Linux port and the pet layer live
+under `nervepet/`.
 
-This port was created with Claude Code. Claude produced much of the
-implementation and documentation under the repository owner's direction. The
-original source, porting notes, deterministic tests, and commit boundaries are
-kept in the repository so the implementation and the claims made about it can
-be reviewed independently.
-
-## Run and verify
+## Set up and run
 
 ```sh
-./run.sh                    # the app
-./run.sh --simtest          # circuit invariants
-./run.sh --behaviortest     # 21 sim-to-body checks
-./run.sh --list-monitors
+sudo apt install python3-numpy python3-cairo python3-xlib python3-gi \
+                 python3-pil gir1.2-ayatanaappindicator3-0.1 fonts-noto-cjk
+./run.sh
 ```
 
-Run both suites after changing simulation or behavior code. They are seeded by
-default, so failures are reproducible; see `docs/PARITY.md`.
+For headless work no display is required:
 
-## Snap-packaged editor terminals
+```sh
+./run.sh --simtest          # 6 circuit invariants
+./run.sh --behaviortest     # 21 simulation-to-body checks
+./run.sh --pettest          # 26 headless pet checks
+python3 tools/entropy_report.py
+python3 tools/bench_runtime.py
+```
 
-Some snap-packaged editors export `GTK_PATH`, `GDK_PIXBUF_MODULE_FILE`,
-`XDG_DATA_HOME`, and related variables pointing at their bundled GTK. A system
-PyGObject process launched from such a shell can fail with
-`symbol lookup error: ... __libc_pthread_init`. Run the app through `run.sh`,
-which invokes `tools/desnap.sh` to remove those conflicting variables.
+Run all three suites after changing simulation, body, soul, character, or
+rendering code. The core suites are seeded by default so failures are
+reproducible; `--pettest` is deterministic and headless. The headless suites
+cannot verify compositor stacking, XShape hit regions, pointer grabs, the tray,
+or GTK widget layout; changes to those areas also need a live desktop test.
 
-Also, `gi.require_version` must run before any `gi.repository` import, or GI may
-select GTK 4 before the code requests GTK 3. Import Gtk/Gdk/GLib from
-`desktopfly.platform.gtkcompat`, not directly from `gi.repository`.
+NervePet is Linux-only at present. A Windows build would first need a native
+Win32/Qt window, tray, and input backend; PyInstaller alone is not enough. See
+[`docs/WINDOWS.md`](docs/WINDOWS.md).
 
-## File map
+## Architecture
 
-| Linux port | macOS upstream |
-|---|---|
-| `simcore/lif.py`, `data.py` | `Sim.swift` |
-| `simcore/signals.py` | `SignalBuilder` in `main.swift` |
-| `body/fly.py`, `body/model.py` | `FlyModel.swift` |
-| `render/*` | `SceneKit` scene + `BrainView.swift` |
-| `platform/environment.py` | `Environment.swift` |
-| `platform/overlay.py`, `tray.py`, `taps.py` | `AppDelegate` in `main.swift` |
-| `app.py` | `Coordinator` + `AppDelegate` |
-| `tests/*` | `runSimtest()`, `runBehaviorTest()` |
+| Layer | Path | Responsibility |
+|---|---|---|
+| Connectome | `nervepet/simcore/` | FlyWire data, 1 kHz LIF, signal builder |
+| Body | `nervepet/body/` | Fly state machine and gait |
+| Companionship | `nervepet/pet/` | skins, parts, characters, profile, soul, AI |
+| Presentation | `nervepet/render/` | cairo pet, brain, cookie, and text rendering |
+| Platform | `nervepet/platform/` | X11/GTK overlay, tray, windows, desktop senses |
+| Wiring | `nervepet/app.py`, `nervepet/cli.py` | runtime, controls, flags |
 
-## Port-specific constraints
+The pet layer is not in upstream. See
+[`docs/PET_DESIGN.md`](docs/PET_DESIGN.md) for its design and
+[`docs/PARITY.md`](docs/PARITY.md) for the measured real-versus-modelled split.
 
-- Set the overlay's input shape after `map-event`. GDK rewrites it while
-  mapping, which otherwise makes the overlay swallow clicks.
-- The renderer deliberately avoids the GI/cairo bridge. Draw into a pycairo
-  `ImageSurface`, blit through `GdkPixbuf`, and shape through raw XShape.
-- The simulation runs on the GLib main loop rather than a render thread, so the
-  upstream lock and `enqueue` machinery is not needed unless the architecture
-  becomes multithreaded.
-- Abdomen bands follow the body Y axis, not the projected ellipse's major axis.
-- The fly renderer is analytic and orthographic; the brain renderer uses
-  perspective. See `docs/PORT_PLAN.md#rendering`.
+## Invariants to protect
 
-## Sugar
+- **Presentation must not decide behaviour.** `PetSoul` and renderers may read
+  `Fly` state and firing rates; they must not set `FLYING`, fake a GF spike, or
+  inject a body-state transition. The interaction layer may scale sensory gain
+  (loom during petting/play, carrying). Do not add continuous neural visuals:
+  no aura, pulse ring, body shake, pupil/gaze change, breathing/stride
+  modulation, or wing flutter. The only neural-like visual is the transient
+  giant-fibre electric ring/arc, driven by a real GF spike, lasting about
+  0.4 s.
+- **Dialogue is context, not a neural signal.** `pet/soul.py` may quote live
+  rates in a bubble, but it never feeds a line back into the simulation.
+  Custom character lines join the fixed-line pool; they must not replace the
+  shared 203-line bank or change AI's role.
+- **Keep the taste boundary honest.** The 668-neuron circuit has no gustatory
+  pathway. Cookie approach uses real DNa/DNp09; contact/feeding and play
+  rewards are modelled. Document any change to that split.
+- **Do not edit `upstream/`.** It is the parity reference.
+- **Legs stay honest.** Custom four-legged characters use four leg slots driven
+  by `Pose.legs` from the 668-neuron gait. The original fly keeps its analytic
+  six-leg renderer.
+- **Set the overlay's input shape after `map-event`.** GDK rewrites it while
+  mapping, which otherwise makes the window swallow clicks. Suppress the
+  substrate tap when a click lands on a pet, or petting will startle it through
+  the giant fibre.
+- **No GI/cairo bridge.** Draw into a pycairo `ImageSurface`, blit through
+  `GdkPixbuf`, and shape through XShape. CJK bubble text goes through Pillow
+  (`render/text.py`).
+- **The simulation runs on the GLib main loop.** There is no render thread.
 
-Sugar is an addition to upstream. Its odour bearing injects current onto the
-real DNa01/DNa02 and DNp09 neurons (`sim.sugar_l/r/appetite`), so approach comes
-from the network. Feeding on contact is modeled separately: the 668-neuron
-circuit has no gustatory pathway. Preserve that distinction when documenting
-or changing the feature.
+## AI and character data
 
-Sugar placement uses a passive X button grab because raw XI2 button events do
-not include reliable modifier state. Remember the CapsLock and NumLock variants
-when registering the grab. `TapSense` parses XI2 raw-event bytes directly;
-python-xlib does not decode those events.
+- AI is optional. The two fixed models are LoafLM-10M and BeeLLM-Somnia 13M;
+  there is no model import or ONNX. `--no-llm` disables model speech. See
+  [`docs/AI_DIALOGUE.md`](docs/AI_DIALOGUE.md) for licenses and behavior.
+- A custom character is JSON built from modular parts. The files live under
+  `~/.local/share/nervepet/characters/` and are validated by
+  `pet/parts.py` and `pet/characters.py`. Deleted characters go to a bounded
+  recovery station. Add a regression check for any new data field.
+- Cute, dark, and abstract are per-part attributes, not whole-character
+  presets. Do not reintroduce global style presets.
+- The built-in cast is 咕咕 and 初代小飞. 咕咕 is hideable; 初代小飞 is locked.
 
-With no sugar present, all sugar inputs are zero-guarded so the simulation stays
-bit-identical to the faithful port.
+## Art and character names
 
-## Verification tooling
+All in-repo character art is original procedural code. Do not import
+copyrighted images, fonts, sprite sheets, or model weights. The characters are
+fan-inspired; do not imply affiliation with any rights holder. Keep the data
+license boundary clear: code is MIT; FlyWire-derived data under
+`upstream/data/` is CC BY-NC 4.0.
 
-`tools/shot.sh` captures the live compositor. `tools/overlay_check.py` creates a
-small test overlay, and `tools/flakiness.py` measures the unseeded behavior-test
-failure rate. The headless suites cannot verify compositor behavior, so changes
-to overlays, input shapes, terrain sensing, or rendering also need live desktop
-testing.
+## Packaging and verification tools
+
+- Build the single Linux package with `./packaging/build_linux.sh`. It bundles
+  the two fixed GGUF models and `llama-server`; build prerequisites and output
+  paths are in [`packaging/README.md`](packaging/README.md).
+- `tools/make_art.py` regenerates `docs/img/skins.png` and `docs/img/pets.gif`
+  from production renderers. Regenerate artwork when rendering changes.
+- `tools/entropy_report.py` prints the engineering-entropy index defined in
+  [`docs/REFACTOR.md`](docs/REFACTOR.md); avoid regressions when adding code.
+- `tools/flakiness.py` measures unseeded behaviour-test stability.
+- `tools/shot.sh` and `tools/overlay_check.py` help with live compositor tests.
+
+## Pull requests
+
+Keep changes focused and explain the scientific or user-visible reason. Include
+tests for behavior changes, update docs when a boundary changes, and mention
+which suites were run. For algorithm or data changes, add measured evidence
+rather than screenshots alone. Avoid changing the license or upstream files
+without an explicit maintainer decision.
+
+For security or credential issues, do not paste secrets into an issue or commit.
+Report them privately to the repository owner.

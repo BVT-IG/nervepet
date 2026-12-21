@@ -1,0 +1,29 @@
+#!/bin/sh
+# Launcher for both the .deb and the portable bundle.
+set -eu
+SELF=$(readlink -f "$0" 2>/dev/null || echo "$0")
+BIN=$(dirname "$SELF")
+PREFIX=$(dirname "$BIN")
+DIST="$PREFIX/lib/python3/dist-packages"
+VEND="$PREFIX/lib/nervepet/vendor"
+VENDLIB="$PREFIX/lib/nervepet/vendor-lib"
+LLM="$PREFIX/lib/nervepet/llm"
+LLM_LIB="$LLM/lib"
+export NERVEPET_LAUNCHER="$SELF"
+export PYTHONPATH="$VEND:$DIST${PYTHONPATH:+:$PYTHONPATH}"
+if [ -x "$LLM/llama-server" ]; then
+    export NERVEPET_LLAMA_SERVER="${NERVEPET_LLAMA_SERVER:-$LLM/llama-server}"
+    export NERVEPET_LLM_SERVER="${NERVEPET_LLM_SERVER:-$NERVEPET_LLAMA_SERVER}"
+    if [ -d "$LLM_LIB" ]; then
+        export LD_LIBRARY_PATH="$LLM_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    fi
+fi
+if [ -d "$VENDLIB" ]; then
+    export LD_LIBRARY_PATH="$VENDLIB:$VENDLIB/blas:$VENDLIB/lapack${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+if ! /usr/bin/python3 -c 'import numpy, cairo, gi, Xlib, PIL' >/dev/null 2>&1; then
+    echo "NervePet 缺少 Python 依赖。请安装：" >&2
+    echo "  sudo apt install python3-numpy python3-cairo python3-xlib python3-gi python3-pil gir1.2-ayatanaappindicator3-0.1 fonts-noto-cjk" >&2
+    exit 1
+fi
+exec /usr/bin/python3 -m nervepet "$@"

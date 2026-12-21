@@ -5,7 +5,7 @@ inherently flaky so a real regression is distinguishable from bad luck.
 """
 import sys, os, io, contextlib, collections, random
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from desktopfly.tests import behaviortest as bt
+from nervepet.tests import behaviortest as bt
 
 N = int(os.environ.get("RUNS", "60"))
 fails = collections.Counter()

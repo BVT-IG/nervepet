@@ -6,8 +6,8 @@ above ordinary windows and that its alpha is respected.
 import sys, os, math, time
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import cairo
-from desktopfly.platform.gtkcompat import Gtk, GLib
-from desktopfly.platform.overlay import Overlay, monitors
+from nervepet.platform.gtkcompat import Gtk, GLib
+from nervepet.platform.overlay import Overlay, monitors
 
 W = H = 240
 ov = Overlay(W, H, name="overlay-check")

@@ -3,13 +3,13 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "desktopfly"
-version = "0.1.0"
-description = "A 3D fruit fly on your Linux desktop, driven by a live spiking simulation of the real FlyWire connectome"
+name = "nervepet"
+version = "1.2.2"
+description = "NervePet: a Linux desktop pet driven by a real 668-neuron FlyWire connectome, with fixed local tiny models and modular 2D characters"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT for code; bundled FlyWire-derived data is CC BY-NC 4.0" }
-keywords = ["flywire", "connectome", "drosophila", "desktop-pet", "x11", "spiking-neural-network"]
+keywords = ["flywire", "connectome", "drosophila", "desktop-pet", "spiking-neural-network", "linux", "x11", "wayland", "cairo", "llama.cpp", "gtk"]
 dependencies = ["numpy>=1.24", "pycairo>=1.20", "PyGObject>=3.42", "python-xlib>=0.33", "Pillow>=9.0"]
 
 [project.urls]
@@ -18,16 +18,16 @@ Upstream = "https://github.com/DenisSergeevitch/desktop-fly"
 "Data license" = "https://github.com/somsom10/desktop-fly-linux/blob/main/DATA_LICENSE.md"
 
 [project.scripts]
-desktopfly = "desktopfly.cli:main"
+nervepet = "nervepet.cli:main"
 
 [tool.setuptools]
 license-files = ["LICENSE", "DATA_LICENSE.md"]
 
 [tool.setuptools.packages.find]
-include = ["desktopfly*"]
+include = ["nervepet*"]
 
 [tool.setuptools.data-files]
-"share/desktopfly/data" = [
+"share/nervepet/data" = [
     "upstream/data/brain_points.json",
     "upstream/data/circuit.json",
     "upstream/data/DATA_LICENSE.md",

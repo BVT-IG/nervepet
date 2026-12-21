@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=NervePet
+Name[zh_CN]=神经小宠
+GenericName=Neural desktop pet
+Comment=A living FlyWire connectome desktop pet
+Comment[zh_CN]=一块真实连接组驱动的桌宠
+Exec=nervepet
+Icon=nervepet
+Terminal=false
+Categories=Utility;
+Keywords=pet;neural;connectome;fly;
+StartupNotify=false
+StartupWMClass=nervepet

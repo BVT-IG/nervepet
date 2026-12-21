@@ -6,3 +6,11 @@ scratch/
 *.png
 !upstream/assets/*.png
 !docs/img/*.png
+.deps/
+.venv/
+dist/
+!packaging/**/*.png
+*.gguf
+*.onnx
+.env
+github_token
