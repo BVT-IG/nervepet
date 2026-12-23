@@ -102,9 +102,11 @@ per-frame bookkeeping inexpensive.
 
 ## Validation
 
-`--pettest` covers 36 headless checks. A deterministic six-hour simulation is
+`--pettest` covers 37 headless checks. A deterministic six-hour simulation is
 replayed twice to verify bounded needs/affect/personality, exact snapshot
 reproducibility, persistence round-trips, and distinct motivation profiles.
+Tiny-model dialogue also receives a compact, always-present cue derived from
+the dominant personality trait and current mood.
 CI runs `--simtest`, `--behaviortest`, `--pettest`, and a wheel build. The
 integration smoke test for autonomous play creation/cleanup is exercised under
 Xvfb.

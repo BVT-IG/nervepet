@@ -480,8 +480,32 @@ class PetSoul:
                         "recorded memory (do not invent details): " + str(memory)[:120]
                         + " You may gently refer to this real past event."
                     )
-            return random.choice(prompts)
+            return f"{self._compact_inner_cue()} {random.choice(prompts)}"
         return "随便说一句简短的话。"
+
+    def _compact_inner_cue(self) -> str:
+        """Return a tiny stable identity/mood hint for the 128-token models."""
+        traits = self.life.personality
+        trait = max(traits, key=traits.get) if traits else "curiosity"
+        labels = {
+            "curiosity": "curious", "sociability": "social",
+            "caution": "cautious", "activity": "active",
+            "persistence": "stubborn", "playfulness": "playful",
+        }
+        emotions = self.life.emotions
+        if emotions.get("stress", 0.0) >= 0.6:
+            mood = "uneasy"
+        elif emotions.get("frustration", 0.0) >= 0.6:
+            mood = "grumpy"
+        elif emotions.get("valence", 0.0) >= 0.65:
+            mood = "happy"
+        elif emotions.get("arousal", 0.0) >= 0.65:
+            mood = "excited"
+        elif getattr(self._state, "value", self._state) == "sleeping":
+            mood = "sleepy"
+        else:
+            mood = "quiet"
+        return f"temperament: {labels.get(trait, 'curious')}; mood: {mood}."
 
 
     # ------------------------------------------------------------- events

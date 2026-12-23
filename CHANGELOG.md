@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Add a compact, always-present personality/mood cue to tiny-model prompts, grounding text in the pet's current inner state without expanding the context budget substantially.
+- Add regression coverage for stable trait and mood grounding.
+
+
 - Add a deterministic six-hour digital-life replay check for bounded state, exact reproducibility, persistence round-trips, and personality-distinct motivation.
 - Keep NervePet text-only: no audio generation, speech synthesis, or sound playback subsystem.
 
