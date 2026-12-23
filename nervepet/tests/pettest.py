@@ -643,7 +643,7 @@ def run() -> int:
     check("LLM reply filter allows free speech but rejects artifacts",
           check_llm_reply_filter)
 
-    def check_tiny_pet_voice_sampling():
+    def check_tiny_pet_text_sampling():
         from ..pet.llm import LLMClient, LLMRequest
         with tempfile.NamedTemporaryFile(suffix="LoafLM-10M-F32.gguf") as f:
             client = LLMClient(model_path=f.name)
@@ -659,8 +659,8 @@ def run() -> int:
               and payload["messages"][0]["content"] == "say something odd")
         return ok, f"tokens={payload['max_tokens']} temp={payload['temperature']} top_p={payload['top_p']} stop={payload['stop']}"
 
-    check("tiny pet voice favors playful high-entropy speech within a small token budget",
-          check_tiny_pet_voice_sampling)
+    check("tiny pet text favors playful expressive sampling within a small token budget",
+          check_tiny_pet_text_sampling)
 
     def check_compact_personality_grounding():
         soul = PetSoul(profile=None, skin="capybara")
