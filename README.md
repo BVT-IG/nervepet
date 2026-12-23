@@ -260,6 +260,16 @@ The code is MIT-licensed. The FlyWire-derived data under `upstream/data/` is
 **CC BY-NC 4.0** and is therefore for non-commercial use; see
 [DATA_LICENSE.md](DATA_LICENSE.md). Model licenses are documented separately.
 
+## Architecture and design references
+
+- [Detailed architecture and digital-life reference (简体中文)](docs/ARCHITECTURE.zh-CN.md)
+- [Digital-life model, planner, memory and safety gates](docs/DIGITAL_LIFE.md)
+- [Tiny text models, sampling, fallback and privacy](docs/AI_DIALOGUE.md)
+- [Renderer, character parts and visual/behavior boundaries](docs/PET_DESIGN.md)
+- [Upstream parity and regression coverage](docs/PARITY.md)
+- [Engineering entropy and runtime efficiency](docs/REFACTOR.md)
+- [Windows port status and required backend work](docs/WINDOWS.md)
+
 ## Project layout
 
 ```text
