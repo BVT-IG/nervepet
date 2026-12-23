@@ -30,10 +30,10 @@ connecting a real connectome simulation to an interactive application.
 - **Observable science.** The brain window shows 23,210 reconstructed soma
   positions. Clicking a region injects current into the nearest circuit
   neurons; clicking GF makes the pet escape through the real pathway.
-- **Local, private, text-only AI.** No audio generation, speech synthesis, or playback. Two tiny fixed text models, LoafLM-10M and
-  BeeLLM-Somnia 13M, run through a bundled `llama-server`. Output is text-only:
-  no audio generation, speech synthesis, or playback. A compact trait/mood cue
-  keeps each tiny model grounded in its current inner state. There is no model import,
+- **Local, private, text-only AI.** Two tiny fixed text models, LoafLM-10M and
+  BeeLLM-Somnia 13M, run through a bundled `llama-server`. Output is only text
+  bubbles and a local journal: no audio generation, speech synthesis, or playback.
+  A compact trait/mood cue keeps each tiny model grounded in its current inner state. There is no model import,
   no ONNX, no telemetry, no account, and no runtime network access.
 - **A body worth looking at.** Built-in characters 咕咕 and 初代小飞 are drawn
   procedurally with cairo. Blinks, breathing, and subtle idle posture now reflect
@@ -44,9 +44,10 @@ connecting a real connectome simulation to an interactive application.
   atomically.
 - **An explainable digital-life layer.** Needs, affect, and personality evolve
   from observed body state, idle time, and real interactions. The primary pet's
-  state persists in its profile; a low-risk autonomous play affordance is
-  available after sustained inactivity. Exploration targets favor locations
-  far from remembered discoveries, while the 668-neuron circuit still owns movement.
+  state persists in its profile; low-risk play or exploration affordances may
+  appear after sustained inactivity and safety/energy gates. Exploration targets
+  favor locations far from remembered discoveries; only play and explore are
+  currently autonomous actions, and the 668-neuron circuit still owns movement.
 - **Reproducible checks.** Two upstream-derived simulation suites plus 38
   headless pet tests protect the neural/body parity and the interaction layer.
 
