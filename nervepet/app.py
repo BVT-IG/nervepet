@@ -21,6 +21,7 @@ from datetime import datetime
 from .body.fly import Fly, State
 from .pet.characters import character_exists, character_visible, get_registry
 from .pet.profile import Profile, ProfileStore
+from .pet.motivation import select_novel_location
 from .pet.soul import PetSoul
 from .platform.brain_window import BrainWindow
 from .platform.character_studio import CharacterStudio
@@ -789,13 +790,26 @@ class NervePet:
         if self.soul is not None:
             self.soul.show("bye", force=False)
 
-    def _spawn_toy(self, mouse=None, *, autonomous: bool = False) -> None:
+    def _spawn_toy(self, mouse=None, *, autonomous: bool = False, action: str = "play") -> None:
         if (not self.playing and not autonomous) or self.toy_drop is not None or not self.views:
             return
         main = self.views[0].fly
-        if autonomous:
-            # Put a stationary, smellable play target in the pet's environment.
-            # Steering toward it still comes from SugarField -> DNa/DNp09 -> FlyWire.
+        if autonomous and action == "explore":
+            visited = []
+            for memory in self.profile.memories[-100:]:
+                metadata = memory.get("metadata") or {}
+                raw = metadata.get("position") if metadata.get("kind") == "explore" else None
+                if isinstance(raw, str):
+                    try:
+                        visited.append(tuple(float(v) for v in raw.split(",", 1)))
+                    except (TypeError, ValueError):
+                        pass
+            x, y = select_novel_location(
+                (main.pos_x, main.pos_y), self.bounds, visited,
+            )
+        elif autonomous:
+            # Play stays close and familiar; explore chooses a least-visited
+            # edge waypoint using the pet's own spatial episodic memories.
             angle = main.heading + math.pi / 2.0
             x = main.pos_x + math.cos(angle) * 180.0
             y = main.pos_y + math.sin(angle) * 180.0
@@ -818,7 +832,7 @@ class NervePet:
         self.sugar_views.append(SugarView(drop, self.monitor, on_click=self.remove_drop))
         self.toy_drop = drop
         self._toy_autonomous = autonomous
-        self._autonomous_toy_action = "play"
+        self._autonomous_toy_action = action if autonomous else "play"
         self._autonomous_toy_age = 0.0
         for view in self.views:
             view.overlay.raise_()
@@ -901,8 +915,7 @@ class NervePet:
                     target_available=self.toy_drop is None,
                 )
                 if plan is not None and plan.action in ("play", "explore") and self._autonomous_toy_cd <= 0.0:
-                    self._spawn_toy(autonomous=True)
-                    self._autonomous_toy_action = plan.action
+                    self._spawn_toy(autonomous=True, action=plan.action)
                     self._autonomous_toy_duration = max(8.0, min(60.0, plan.duration_s))
                     self._autonomous_toy_cd = 30.0 if plan.action == "play" else 45.0
                 return

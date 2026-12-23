@@ -234,6 +234,26 @@ def run() -> int:
     check("motivation planner returns bounded intentions and enforces safety gates",
           check_motivation_planner)
 
+    def check_spatially_novel_exploration():
+        from ..pet.motivation import MotivationPlanner, select_novel_location
+        planner = MotivationPlanner()
+        life = LifeModel()
+        life.needs.update(curiosity=0.9, boredom=0.55)
+        plan = planner.choose(life, idle_seconds=90.0, body_state=State.IDLE)
+        first = select_novel_location((0.0, 0.0), (1000.0, 600.0))
+        next_point = select_novel_location(
+            (0.0, 0.0), (1000.0, 600.0),
+            [(-452.0, 0.0), (0.0, -252.0), (0.0, 252.0)],
+        )
+        ok = (plan is not None and plan.action == "explore"
+              and plan.target == "novel_location" and plan.duration_s == 32.0
+              and math.hypot(*first) >= 400.0
+              and next_point == (452.0, 0.0))
+        return ok, f"plan={getattr(plan, 'target', None)} first={first} next={next_point}"
+
+    check("exploration selects a least-visited spatial waypoint",
+          check_spatially_novel_exploration)
+
     check("needs, affect and personality state evolve and round-trip", check_life_model)
 
     def check_long_run_life_stability():
