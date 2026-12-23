@@ -226,6 +226,7 @@ class PetSoul:
         self._recent_lines: list[str] = []
         self._recent_events: list[str] = []
         self._was_sleeping = False
+        self._memory_cooldowns: dict[str, float] = {}
 
     # ------------------------------------------------------------ identity
 
@@ -472,6 +473,33 @@ class PetSoul:
         if len(self._recent_events) > 6:
             del self._recent_events[:-6]
 
+    def _remember_life_event(self, kind: str, text: str, icon: str,
+                             *, outcome: str = "positive",
+                             importance: float = 0.5,
+                             cooldown: float = 300.0) -> None:
+        """Learn from an observed event; write only salient episodes to disk."""
+        learned = self.life.observe_event(kind, outcome)
+        if self.profile is None:
+            return
+        now = time.monotonic()
+        if now < self._memory_cooldowns.get(kind, 0.0):
+            return
+        self._memory_cooldowns[kind] = now + cooldown
+        snapshot = self.life.snapshot()
+        self.profile.add_memory(
+            text, icon,
+            metadata={
+                "kind": kind,
+                "importance": max(0.0, min(1.0, importance)),
+                "context": str(getattr(self._state, "name", self._state)).lower(),
+                "outcome": outcome,
+                "learning_count": learned["count"],
+                "needs": snapshot["needs"],
+                "emotions": snapshot["emotions"],
+                "personality": snapshot["personality"],
+            },
+        )
+
     def _add_bond(self, amount: float) -> str | None:
         if self.profile is not None:
             return self.profile.add_bond(amount)
@@ -514,6 +542,7 @@ class PetSoul:
         self.happy = max(self.happy, 0.9)
         self._note("was petted")
         self._record("pet")
+        self._remember_life_event("pet", "它主动回应了一次摸摸，社交需求得到满足。", "💗", importance=0.55, cooldown=900.0)
         title = self._add_bond(1.2)
         self._add_mood(0.06)
         self.particles.hearts(count=random.randint(2, 4))
@@ -529,6 +558,7 @@ class PetSoul:
         self.life.on_feed()
         self._note("ate a cookie")
         self._record("treat")
+        self._remember_life_event("feed", "它找到并吃到了一份食物。", "🍪", importance=0.65, cooldown=180.0)
         title = self._add_bond(3.0)
         self._add_mood(0.12)
         self.happy = max(self.happy, 0.85)
@@ -545,6 +575,7 @@ class PetSoul:
         self.life.on_play()
         self._note("played with a bubble")
         self._record("play")
+        self._remember_life_event("play", "它追逐并扑到了一次泡泡，获得了玩耍体验。", "🫧", importance=0.6, cooldown=240.0)
         self._record("pounce")
         title = self._add_bond(2.4)
         self._add_mood(0.14)
@@ -563,6 +594,7 @@ class PetSoul:
     def on_startle(self) -> None:
         self.life.on_startle()
         self._note("flinched at a giant-fibre startle")
+        self._remember_life_event("startle", "一次突发刺激触发了逃逸反应，它随后恢复了平静。", "⚡", outcome="negative", importance=0.8, cooldown=600.0)
         self.startled = 0.55
         self.happy = 0.0
         self.particles.exclaim()
@@ -615,6 +647,7 @@ class PetSoul:
         sleeping = state is State.SLEEPING
         if sleeping and not self._was_sleeping:
             self._note("fell asleep")
+            self._remember_life_event("feed", "它进入了睡眠状态，暂时停止活动。", "🌙", importance=0.35, cooldown=3600.0)
         elif not sleeping and self._was_sleeping:
             self._note("woke up")
         self._was_sleeping = sleeping
