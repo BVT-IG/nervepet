@@ -300,6 +300,8 @@ class NervePet:
         self.playing = False
         self.toy_drop = None
         self.toy_cd = 0.0
+        self._autonomous_toy_cd = 0.0
+        self._toy_autonomous = False
         self._drag_view: PetView | None = None
         self._suppress_tap_until = 0.0
         self._wake_timer = 0.0
@@ -779,27 +781,35 @@ class NervePet:
         if self.soul is not None:
             self.soul.show("bye", force=False)
 
-    def _spawn_toy(self, mouse=None) -> None:
-        if not self.playing or self.toy_drop is not None or not self.views:
+    def _spawn_toy(self, mouse=None, *, autonomous: bool = False) -> None:
+        if (not self.playing and not autonomous) or self.toy_drop is not None or not self.views:
             return
-        if mouse is None:
-            px, py = pointer_position()
-            mouse = self._scene_from_screen(px, py)
-        x, y = mouse
         main = self.views[0].fly
-        d = math.hypot(x - main.pos_x, y - main.pos_y)
-        if d < 70:
-            ang = math.atan2(main.pos_y - y, main.pos_x - x)
-            if ang == 0:
-                ang = random.uniform(0, 2 * math.pi)
-            x += math.cos(ang) * 85
-            y += math.sin(ang) * 85
+        if autonomous:
+            # Put a stationary, smellable play target in the pet's environment.
+            # Steering toward it still comes from SugarField -> DNa/DNp09 -> FlyWire.
+            angle = main.heading + math.pi / 2.0
+            x = main.pos_x + math.cos(angle) * 180.0
+            y = main.pos_y + math.sin(angle) * 180.0
+        else:
+            if mouse is None:
+                px, py = pointer_position()
+                mouse = self._scene_from_screen(px, py)
+            x, y = mouse
+            d = math.hypot(x - main.pos_x, y - main.pos_y)
+            if d < 70:
+                ang = math.atan2(main.pos_y - y, main.pos_x - x)
+                if ang == 0:
+                    ang = random.uniform(0, 2 * math.pi)
+                x += math.cos(ang) * 85
+                y += math.sin(ang) * 85
         w, h = self.bounds
         x = clampf(x, -w / 2 + 32, w / 2 - 32)
         y = clampf(y, -h / 2 + 32, h / 2 - 32)
         drop = self.sugar.add_toy(x, y)
         self.sugar_views.append(SugarView(drop, self.monitor, on_click=self.remove_drop))
         self.toy_drop = drop
+        self._toy_autonomous = autonomous
         for view in self.views:
             view.overlay.raise_()
 
@@ -808,6 +818,7 @@ class NervePet:
         if drop is None:
             return
         self.toy_drop = None
+        self._toy_autonomous = False
         self.toy_cd = 2.0
         if drop in self.sugar.drops:
             self.sugar.drops.remove(drop)
@@ -822,14 +833,35 @@ class NervePet:
             self.soul.particles.ring()
 
     def _play_tick(self, dt: float, mouse) -> None:
+        if not self.views:
+            return
+        main = self.views[0].fly
         if not self.playing:
+            # Self-directed play is gated by sustained user inactivity and the
+            # pet's own needs. It creates an affordance, never a forced action.
+            soul = self.views[0].soul
+            if (self.idle_seconds < 45.0 or self._drag_view is not None
+                    or soul is None):
+                return
+            if self.toy_drop is None:
+                self._autonomous_toy_cd = max(0.0, self._autonomous_toy_cd - dt)
+                intent = soul.life.autonomous_intent()
+                if intent in ("play", "explore") and self._autonomous_toy_cd <= 0.0:
+                    self._spawn_toy(autonomous=True)
+                    self._autonomous_toy_cd = 30.0 if intent == "play" else 45.0
+                return
+            if self._toy_autonomous:
+                if math.hypot(main.pos_x - self.toy_drop.x,
+                              main.pos_y - self.toy_drop.y) < 27.0:
+                    self._pop_toy(by_pet=True)
+                return
             return
         if self.toy_drop is None:
             self.toy_cd -= dt
-            if self.toy_cd <= 0 and self.views:
+            if self.toy_cd <= 0:
                 self._spawn_toy(mouse)
             return
-        if mouse is None or not self.views:
+        if mouse is None:
             return
         drop = self.toy_drop
         main = self.views[0].fly
