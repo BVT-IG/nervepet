@@ -14,6 +14,7 @@ from datetime import datetime
 
 from ..body.fly import State
 from .particles import ParticleField
+from .life import LifeModel
 from .profile import Profile
 from .skins import Skin, get_skin
 
@@ -190,6 +191,7 @@ class PetSoul:
     def __init__(self, profile: Profile | None = None, skin: str | None = None,
                  name: str | None = None):
         self.profile = profile
+        self.life = LifeModel(profile.life_state if profile is not None else None)
         self._skin = get_skin(skin or (profile.skin if profile else None))
         self._name = name or (profile.name if profile else self._skin.default_name)
         self.particles = ParticleField()
@@ -497,6 +499,7 @@ class PetSoul:
             self.happy = 1.0
 
     def pet(self) -> None:
+        self.life.on_pet()
         now = time.monotonic()
         # A burst of rapid clicks should feel good, but not be an infinite bond
         # farm: at most ~6 counted pats per second.
@@ -521,6 +524,7 @@ class PetSoul:
             self.profile.evaluate_achievements()
 
     def fed(self) -> None:
+        self.life.on_feed()
         self._note("ate a cookie")
         self._record("treat")
         title = self._add_bond(3.0)
@@ -536,6 +540,7 @@ class PetSoul:
             self.profile.evaluate_achievements()
 
     def pounced(self) -> None:
+        self.life.on_play()
         self._note("played with a bubble")
         self._record("play")
         self._record("pounce")
@@ -554,6 +559,7 @@ class PetSoul:
             self.profile.evaluate_achievements()
 
     def on_startle(self) -> None:
+        self.life.on_startle()
         self._note("flinched at a giant-fibre startle")
         self.startled = 0.55
         self.happy = 0.0
@@ -612,6 +618,12 @@ class PetSoul:
         self._was_sleeping = sleeping
 
         self._handle_gf(signals)
+        self.life.update(
+            dt, fly.state, idle_seconds=idle_seconds, typing_level=typing_level,
+            satiety=getattr(fly, "satiety", 0.0), carried=self.carried,
+        )
+        if self.profile is not None:
+            self.profile.life_state = self.life.snapshot()
         self._update_mood(dt, fly, typing_level, idle_seconds)
         self._update_particles(dt, sleeping, feeding, typing_level)
         self._auto_chatter(dt, state, idle_seconds, neural, sleeping)
