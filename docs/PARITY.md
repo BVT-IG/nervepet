@@ -2,7 +2,7 @@
 
 > **After the pet conversion.** The connectome simulation and the `Fly`
 > behaviour state machine are unchanged, so the two upstream-derived suites
-> below still guard them. The pet layer adds `--pettest` (35 headless checks);
+> below still guard them. The pet layer adds `--pettest` (36 headless checks);
 > it reads `Fly` state and the sim's firing rates but never drives them. See
 > the last section.
 
