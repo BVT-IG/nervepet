@@ -78,8 +78,11 @@ cleared; it is not silently converted into the user-controlled play bubble.
 Starting user play also clears any remaining autonomous bubble first. The
 user-controlled cursor-following play mode remains unchanged.
 
-`explore` currently uses the same curious-play affordance at a different
-distance/cooldown; it is not terrain exploration. This is a bounded behavioral
+`explore` now chooses among four safe edge waypoints by maximizing distance
+from the pet's recorded exploration positions (maximin novelty); `play` keeps
+the nearby familiar target. Both use the same non-edible odour affordance, so
+movement still follows the real steering circuit. This is spatial exploration,
+not a terrain simulation. This is a bounded behavioral
 experiment, not evidence of consciousness or unprompted goal formation. It
 provides a measurable loop: internal need → selected affordance → sensory field
 → connectome response → observed outcome → episodic memory and gradual
@@ -102,7 +105,7 @@ per-frame bookkeeping inexpensive.
 
 ## Validation
 
-`--pettest` covers 37 headless checks. A deterministic six-hour simulation is
+`--pettest` covers 38 headless checks. A deterministic six-hour simulation is
 replayed twice to verify bounded needs/affect/personality, exact snapshot
 reproducibility, persistence round-trips, and distinct motivation profiles.
 Tiny-model dialogue also receives a compact, always-present cue derived from
@@ -121,7 +124,7 @@ Xvfb.
    bypassing the connectome's motor pathway.
 4. Expand the Journal into a Life Observatory with recent episodes and
    motivation history.
-5. Give `explore` a real, bounded environmental affordance distinct from play.
+5. Add richer but still bounded environmental affordances only when they reuse the existing sensory/motor path.
 
 The goal is not constant performance. Quiet observation and rest are valid
 states; the pet should have an internal life without being forced to chatter.
