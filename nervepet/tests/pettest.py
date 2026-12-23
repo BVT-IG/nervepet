@@ -149,11 +149,13 @@ def run() -> int:
         bounded = all(0.0 <= v <= 1.0 for group in
                       (restored.needs, restored.emotions, restored.personality)
                       for v in group.values())
+        malformed = LifeModel({"learning_counts": {"pet": "bad", "play": -4}})
+        safe_counts = all(v >= 0 for v in malformed.learning_counts.values())
         return (petted and boredom_grows and stress_grows and learned_playfulness
-                and learned_caution and roundtrip and bounded), (
+                and learned_caution and roundtrip and bounded and safe_counts), (
             f"social={life.needs['social']:.2f} boredom={life.needs['boredom']:.2f} "
             f"stress={life.emotions['stress']:.2f} learned={learned_playfulness}/{learned_caution} "
-            f"roundtrip={roundtrip}"
+            f"roundtrip={roundtrip} safe_counts={safe_counts}"
         )
 
     check("needs, affect and personality state evolve and round-trip", check_life_model)
