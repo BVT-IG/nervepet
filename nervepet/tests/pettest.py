@@ -553,7 +553,7 @@ def run() -> int:
               and payload["temperature"] >= 1.0
               and payload["top_p"] >= 0.97
               and payload["repeat_penalty"] < 1.15
-              and payload["stop"] == ["\\n"]
+              and payload["stop"] == ["\n"]
               and len(payload["messages"]) == 1
               and payload["messages"][0]["content"] == "say something odd")
         return ok, f"tokens={payload['max_tokens']} temp={payload['temperature']} top_p={payload['top_p']} stop={payload['stop']}"
