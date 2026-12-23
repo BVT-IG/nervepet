@@ -797,7 +797,7 @@ class NervePet:
         if autonomous and action == "explore":
             visited = []
             for memory in self.profile.memories[-100:]:
-                metadata = memory.get("metadata", {})
+                metadata = memory.get("metadata") or {}
                 raw = metadata.get("position") if metadata.get("kind") == "explore" else None
                 if isinstance(raw, str):
                     try:
