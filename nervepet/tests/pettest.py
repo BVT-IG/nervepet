@@ -201,9 +201,15 @@ def run() -> int:
         fly.state = State.FEEDING
         soul.tick(1.0 / 60.0, fly)
         later = (p.pettings, p.treats, p.plays, p.pounces)
+        episode_kinds = {m.get("metadata", {}).get("kind") for m in p.memories}
+        learned = (soul.life.learning_counts["pet"] == 1
+                   and soul.life.learning_counts["feed"] == 1
+                   and soul.life.learning_counts["play"] == 1
+                   and soul.life.learning_counts["startle"] == 1)
         ok = (initial == (1, 1, 1, 1) and later == (1, 2, 1, 1)
-              and p.bond > 0 and p.mood != 0.65 and soul.bubble_text != "")
-        return ok, f"counts={later} bond={p.bond:.1f} mood={p.mood:.2f}"
+              and p.bond > 0 and p.mood != 0.65 and soul.bubble_text != ""
+              and {"pet", "feed", "play", "startle"} <= episode_kinds and learned)
+        return ok, f"counts={later} episodes={sorted(str(x) for x in episode_kinds)} learned={learned}"
 
     check("pet / feed / play reactions update the soul", check_soul_reactions)
 
