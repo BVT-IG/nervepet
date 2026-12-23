@@ -194,20 +194,30 @@ class ParticleField:
     # -------------------------------------------------------------- update
 
     def update(self, dt: float) -> None:
-        if not self.items:
+        items = self.items
+        if not items:
             return
-        keep: list[Particle] = []
-        for p in self.items:
-            p.age += dt
-            if p.age >= p.life:
+        # Stable in-place compaction keeps ordering and particle identities,
+        # without allocating a replacement list on every render frame.
+        decay = math.exp(-0.35 * dt)
+        write = 0
+        for read, particle in enumerate(items):
+            particle.age += dt
+            if particle.age >= particle.life:
                 continue
-            p.vy += p.gravity * dt
-            p.vx *= math.exp(-0.35 * dt)
-            p.x += p.vx * dt + (math.sin(p.age * 4.5 + p.seed) * p.sway * dt if p.sway else 0.0)
-            p.y += p.vy * dt
-            p.angle += p.spin * dt
-            keep.append(p)
-        self.items = keep
+            particle.vy += particle.gravity * dt
+            particle.vx *= decay
+            sway = particle.sway
+            particle.x += particle.vx * dt + (
+                math.sin(particle.age * 4.5 + particle.seed) * sway * dt
+                if sway else 0.0
+            )
+            particle.y += particle.vy * dt
+            particle.angle += particle.spin * dt
+            if write != read:
+                items[write] = particle
+            write += 1
+        del items[write:]
 
     # ---------------------------------------------------------------- draw
 
