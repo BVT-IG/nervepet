@@ -253,14 +253,15 @@ def run() -> int:
         pf.notes(count=2)
         pf.zzz()
         n0 = len(pf.items)
+        particle_list = pf.items
         pf.update(0.1)
         n1 = len(pf.items)
         surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, 200, 200)
         cr = cairo.Context(surf)
         pf.draw(cr)
         alive = n1 > 0 and n1 <= n0
-        ok = alive and n0 >= 7
-        return ok, f"particles {n0} -> {n1}"
+        ok = alive and n0 >= 7 and pf.items is particle_list
+        return ok, f"particles {n0} -> {n1}; list_reused={pf.items is particle_list}"
 
     check("particle field spawns, ages and draws", check_particles)
 
@@ -269,6 +270,7 @@ def run() -> int:
     def check_treat_vs_toy():
         field = SugarField()
         toy = field.add_toy(100.0, 0.0)
+        drop_list = field.drops
         sensed_toy = sugar_sense(field, 0.0, 0.0, 0.0, 0.0)
         toy_contact = field.contact(100.0, 0.0)
         treat = field.add(0.0, 0.0, kind="treat")
@@ -277,11 +279,30 @@ def run() -> int:
         t2 = field2.add(100.0, 0.0)
         treat_contact = field2.contact(100.0, 0.0)
         field_treat = field2.contact(100.0, 0.0)
+        # Tick compacts in place, preserving external references to the field.
+        field.tick(0.1)
+        reused = field.drops is drop_list
+        # The fused sensing pass must match the public component queries.
+        smell = field.concentration_at(0.0, 0.0)
+        contact = field.contact(0.0, 0.0)
+        vx, vy, mag = field.attractant_vector(0.0, 0.0)
+        expected = (min(1.0, mag * max(0.0, 1.0 - 0.0)),
+                    min(1.0, mag * max(0.0, 1.0 - 0.0)))
+        sensed = sugar_sense(field, 0.0, 0.0, 0.0, 0.0)
+        bearing = math.atan2(vy, vx)
+        shaped = math.copysign(abs(bearing / math.pi) ** 0.6, bearing / math.pi) if mag > 0 else 0.0
+        expected_left = min(1.0, mag * max(0.0, shaped))
+        expected_right = min(1.0, mag * max(0.0, -shaped))
+        equivalent = (abs(sensed.smell - smell) < 1e-12
+                      and sensed.contact is contact
+                      and abs(sensed.steer_left - expected_left) < 1e-12
+                      and abs(sensed.steer_right - expected_right) < 1e-12)
         ok = (not toy.edible and toy_contact is None
               and sensed_toy.smell > 0 and sensed_toy.contact is None
-              and sensed_both.smell > 0
-              and field_treat is t2)
-        return ok, f"toy smell={sensed_toy.smell:.3f}, toy contact={toy_contact}, treat contact={field_treat is not None}"
+              and sensed_both.smell > 0 and field_treat is t2
+              and reused and equivalent)
+        return ok, (f"toy smell={sensed_toy.smell:.3f}, fused_equivalent={equivalent}, "
+                    f"list_reused={reused}")
 
     check("toys attract via the odour field but are not edible", check_treat_vs_toy)
 
