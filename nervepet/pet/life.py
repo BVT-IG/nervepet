@@ -257,8 +257,12 @@ class LifeModel:
                         body_state: object = "idle", carried: bool = False,
                         target_available: bool = True):
         """Return an explainable, gated intention; never a motor command."""
-        from .motivation import MotivationPlanner
-        return MotivationPlanner().choose(
+        planner = getattr(self, "_motivation_planner", None)
+        if planner is None:
+            from .motivation import MotivationPlanner
+            planner = MotivationPlanner()
+            self._motivation_planner = planner
+        return planner.choose(
             self, idle_seconds=idle_seconds, body_state=body_state,
             carried=carried, target_available=target_available,
         )
