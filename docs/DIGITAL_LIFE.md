@@ -1,130 +1,215 @@
-# Digital Life Layer (v1)
+# Digital Life Layer (v1.2)
 
-NervePet's connectome remains the authority for body transitions and locomotion.
-The digital-life layer is an explainable companion model layered above it; it
-does not claim that the 668-neuron FlyWire subnetwork contains the needs or
-emotions defined here.
+NervePet's FlyWire connectome and `Fly` body state machine remain authoritative
+for movement and body transitions. This document describes the deliberately
+small, explainable companion model layered above them. It does not claim that
+the 668-neuron circuit contains the needs or emotions defined here.
 
-## What is added
+For the complete data flow, persistence, text-only dialogue and test boundary,
+see [the architecture reference](ARCHITECTURE.zh-CN.md).
 
-- **Needs:** hunger, energy pressure, curiosity, comfort, social need, boredom,
-  and safety pressure.
-- **Affect:** valence, arousal, stress, curiosity, attachment, confidence, and
-  frustration. Values have inertia and remain bounded to [0, 1].
-- **Personality:** curiosity, sociability, caution, activity, persistence, and
-  playfulness. Small, clamped changes follow real interactions. These values
-  persist for the **primary persistent pet**; extra temporary pets use
-  transient models because they are not separately persisted.
-- **Motivation scores:** eat, rest, explore, social, play, seek comfort, and
-  observe. The highest score and a short human-readable reason are exposed.
-- **Persistence:** the primary pet's state is stored in the existing atomic
-  profile JSON under `life_state`; older profile files are migrated by defaults
-  without losing existing memories, bond, achievements, or statistics.
-- **Episodic memory:** salient events record context, outcome, importance, and
-  snapshots of needs, emotions, and personality, with per-event cooldowns.
-- **Gradual learning:** observed pet/feed/play/startle events contribute tiny,
-  clamped personality changes. Sleep and wake are recorded as episodes without
-  being treated as learning events.
-- **Observability:** the existing Journal "此刻" panel displays the current
-  needs summary and dominant motivation.
-- **Dialogue grounding:** optional local dialogue may be prompted with the
-  current inner-state summary or the latest stored episode. These are context
-  only; the model still cannot write to the simulation.
+## Internal state
 
-## Intention planning (v1.1)
+Implementation: `nervepet/pet/life.py`.
 
-Autonomous intent selection is isolated in `nervepet/pet/motivation.py`. It converts the existing motivation scores into an immutable `Intention` proposal with an action, target, explanation, score, confidence, and bounded duration. The first supported target is a stationary play bubble; the existing `SugarField → DNa/DNp09` path still determines whether and how the pet approaches it.
+All needs, emotions and personality values are finite and clamped to
+`[0, 1]`. Invalid/missing persisted values fall back to defaults.
 
-The planner is deterministic and rule-based. It requires sustained desktop inactivity, rejects sleeping/flying/feeding states, refuses to act while the pet is carried or the target is unavailable, and blocks high safety or energy pressure. Play and explore thresholds preserve the existing policy. The old `LifeModel.autonomous_intent() -> str | None` API remains as a compatibility wrapper for the runtime.
+### Needs
 
-This is deliberately a small closed-loop increment, not an LLM-controlled agent. The proposal is inspectable and testable; it does not execute movement, write neural currents, or override `Fly.state`.
+| Key | Meaning | Main observed causes |
+|---|---|---|
+| `hunger` | hunger pressure | rises slowly with time; feeding and satiety reduce it |
+| `energy` | energy pressure | activity raises it; sleeping lowers it |
+| `curiosity` | novelty-seeking pressure | sustained idle time raises it; activity lowers it |
+| `comfort` | comfort pressure | carrying raises it; not being carried lets it settle |
+| `social` | social-contact pressure | prolonged idle raises it; detected typing lowers it |
+| `boredom` | boredom pressure | idle raises it; activity/feeding lowers it |
+| `safety` | safety pressure | a real GF startle event raises it; it decays gradually |
 
-## Causal inputs
+These are engineered behavioral variables, not measurements of subjective
+experience. The update uses elapsed time and observations; it does not inspect
+typed key contents or capture the user's screen.
 
-The model advances from elapsed time, the observed `Fly` body state, satiety,
-desktop idle duration, typing-activity level, carrying state, and explicit
-pet/feed/play/startle events. It does not read key contents, capture
-screenshots, or send telemetry.
+### Affect
 
-## Scientific and architectural boundary
+The emotion map contains `valence`, `arousal`, `stress`, `curiosity`,
+`attachment`, `confidence`, and `frustration`. Explicit events can apply a
+small immediate delta. A slower inertia update then moves values toward targets
+derived from needs and observed body activity. A single frame cannot rewrite
+the whole emotional state.
 
-The FlyWire LIF simulation and `Fly` state machine remain unchanged and
-authoritative for walking, grooming, feeding, sleep, flight, and escape.
-This layer only models companion needs, affect, motivation, memory, and
-explainability. It does not fabricate neural spikes, choose a body state, or
-claim biological equivalence.
+### Personality and learning
 
-A motivation score such as `explore` is currently an internal tendency and an
-observable recommendation, not a new locomotion command. The autonomous
-activity described below creates an environmental affordance; it never assigns
-`Fly.state`, changes heading, or injects a fake neural signal.
+Six traits are persisted: curiosity, sociability, caution, activity,
+persistence, and playfulness. Learning is intentionally tiny and bounded
+(`[0.05, 0.95]`). Example per-event changes:
 
-The older `Profile.mood` remains a coarse display/chatter value used by the
-original companionship layer. `life_state.emotions` is the richer modelled
-affect. They are deliberately separate; future work may unify them, but the
-current code does not treat one as a synonym for the other.
+| Observed event | Trait update |
+|---|---|
+| pet | sociability +0.0020 |
+| feed | persistence +0.0008 |
+| play | playfulness +0.0018; curiosity +0.0008 |
+| successful explore | curiosity +0.0012; persistence +0.0005 |
+| negative startle outcome | caution changes by the configured small event delta |
 
-## Autonomous play / exploration
+This is deterministic, hand-authored incremental adaptation, not gradient
+training, reinforcement-learning policy optimization, or LLM fine-tuning.
+Random dialogue never changes personality.
 
-After sustained user inactivity, a high boredom or curiosity drive may place a
-stationary, non-edible play bubble in the scene. The bubble is an environmental
-affordance, not a scripted movement command: its odour is transduced by the
-existing `SugarField` into steering inputs, and the existing FlyWire connectome
-remains responsible for steering and locomotion.
+## Motivation and intention
 
-Autonomous play is gated by safety and energy needs and rate-limited. When the
-user returns to the desktop—or starts carrying the pet—the autonomous bubble is
-cleared; it is not silently converted into the user-controlled play bubble.
-Starting user play also clears any remaining autonomous bubble first. The
-user-controlled cursor-following play mode remains unchanged.
+The model computes seven motivation scores: eat, rest, explore, social, play,
+seek_comfort, and observe. Each score combines a need with one personality
+trait (or a safety baseline). The highest score and a short reason are exposed
+to the Journal.
 
-`explore` now chooses among four safe edge waypoints by maximizing distance
-from the pet's recorded exploration positions (maximin novelty); `play` keeps
-the nearby familiar target. Both use the same non-edible odour affordance, so
-movement still follows the real steering circuit. This is spatial exploration,
-not a terrain simulation. This is a bounded behavioral
-experiment, not evidence of consciousness or unprompted goal formation. It
-provides a measurable loop: internal need → selected affordance → sensory field
-→ connectome response → observed outcome → episodic memory and gradual
-learning.
+**A motivation score is not an implemented autonomous action.** The runtime
+currently executes only two low-risk intentions: `play` and `explore`.
+Eat/rest/social/seek_comfort/observe remain observable internal tendencies;
+they do not trigger automatic feeding, sleeping, or social behavior.
 
-## Runtime work
+Implementation: `nervepet/pet/motivation.py`.
 
-The feature branch also includes independent runtime work:
+### Planner gates
 
-- fused sugar concentration/contact/attractant sensing, preserving the original
-  formulas and accumulation order;
-- in-place particle and sugar-drop compaction, preserving list identity and
-  item order;
-- hoisting the invariant LIF firing-rate coefficient out of the per-millisecond
-  loop.
+The deterministic planner returns an immutable `Intention` proposal, not a
+motor command. It requires:
 
-These changes have regression checks for sensing equivalence and storage reuse.
-They are not needed for the conceptual digital-life model, but keep the extra
-per-frame bookkeeping inexpensive.
+- desktop idle time of at least 45 seconds;
+- the pet is not being carried;
+- a target is available;
+- body state is not sleeping, flying, or feeding;
+- safety pressure is below 0.72;
+- energy pressure is below 0.88.
+
+It then selects one of the currently supported actions:
+
+| Action | Condition | Target | Planned duration |
+|---|---|---|---:|
+| play | boredom ≥ 0.62 and play score ≥ 0.34 | nearby familiar stationary bubble | 18 s |
+| explore | curiosity ≥ 0.78 and boredom ≥ 0.48 | a less-visited safe screen-edge waypoint | 32 s |
+
+The application clamps active intention duration to 8–60 seconds and applies
+cooldowns between attempts. These gates prevent the pet from repeatedly
+creating goals while the user is active, the pet is sleeping, or its safety /
+energy pressure is high.
+
+### Spatial novelty
+
+Exploration chooses among four safe points near the scene edges. For each
+candidate, the selector measures its distance to the nearest saved exploration
+position and chooses the candidate with the greatest such distance (maximin
+novelty). With no previous discoveries, the current pet position is used as
+the reference. The final point is clamped to the current scene bounds.
+
+This is not a world map, object recognition, terrain model, or general path
+planner. It is a small deterministic spatial-memory heuristic.
+
+## Closed-loop behavior
+
+Both autonomous actions create a non-edible toy bubble in the world. The bubble
+is an environmental affordance, not a movement instruction:
+
+```text
+needs/personality
+       ↓
+bounded intention
+       ↓
+stationary toy at a selected position
+       ↓
+SugarField / odour transduction
+       ↓
+DNa01/DNa02 + DNp09 neural steering
+       ↓
+Fly body state and locomotion
+       ↓
+contact / timeout / interruption
+       ↓
+outcome feedback + episodic memory
+```
+
+- A successful autonomous play catch records a play event and reward.
+- A successful explore catch calls `PetSoul.explored(x, y)`, lowers curiosity
+  and boredom slightly, applies a small positive affect update, and records the
+  actual reached scene coordinate.
+- A timed-out self-started play attempt gently increases boredom and
+  frustration and slightly reduces confidence.
+- Returning desktop activity or beginning a carry removes the autonomous
+  bubble without a failure penalty.
+- A user manually removing an autonomous bubble does not count as a successful
+  pet catch or award the play reward.
+
+The existing odour and connectome path still decides whether the pet reaches
+the target. The planner never sets `Fly.state`, heading, speed, or position.
+
+## Episodic memory and persistence
+
+The primary pet's `life_state` is stored in the existing profile JSON. Each
+salient memory can include:
+
+- event kind, importance, body-state context and outcome;
+- a snapshot of needs, emotions and personality;
+- learning count;
+- optional `position` for successful exploration.
+
+The profile keeps at most 200 memories. Exploration positions are read from
+recent saved explore episodes when selecting future targets. Memory events use
+per-kind cooldowns to keep the journal bounded. The primary persistent pet owns
+the durable profile; additional temporary pets currently have transient
+LifeModels and are not independently persisted.
+
+The legacy `Profile.mood` remains a coarse companionship/display value.
+`life_state.emotions` is a separate multi-dimensional modeled affect map.
+They are not interchangeable.
+
+## Dialogue grounding
+
+The optional tiny text model may receive a compact cue containing the dominant
+personality trait and current mood label. Some prompts may also include recent
+body events, neural population activity, or the latest saved memory. The model
+may refer to a memory, but it must not invent a physical event or control the
+body. Memory is passed as short prompt context; there is no embedding database
+or semantic vector retrieval.
+
+See [AI dialogue](AI_DIALOGUE.md) for sampling, output filtering, fallback,
+local-only execution, and model licenses.
+
+## Scientific and privacy boundary
+
+- The digital-life model is not part of the 668-neuron connectome.
+- It does not fabricate neural spikes, force body-state transitions, or
+  override locomotion.
+- It observes idle/typing level, but not key contents or screenshots.
+- It does not send profile data, dialogue, or telemetry to a cloud service.
+- Text generation is optional; fixed local dialogue works without it.
+- NervePet is text-only: no audio generation, speech synthesis, or playback.
 
 ## Validation
 
-`--pettest` covers 38 headless checks. A deterministic six-hour simulation is
-replayed twice to verify bounded needs/affect/personality, exact snapshot
-reproducibility, persistence round-trips, and distinct motivation profiles.
-Tiny-model dialogue also receives a compact, always-present cue derived from
-the dominant personality trait and current mood.
-CI runs `--simtest`, `--behaviortest`, `--pettest`, and a wheel build. The
-integration smoke test for autonomous play creation/cleanup is exercised under
-Xvfb.
+The current CI runs:
 
-## Next increments
+```sh
+./run.sh --simtest
+./run.sh --behaviortest
+./run.sh --pettest
+python3 tools/entropy_report.py --check --max 60
+```
 
-1. Persist additional pets independently once the multi-pet profile model
-   exists; today only the primary pet's life state is durable.
-2. Decide whether to unify the legacy `Profile.mood` with
-   `life_state.emotions`, and expose both clearly in the Journal if not.
-3. Connect more motivations to safe, existing world affordances without
-   bypassing the connectome's motor pathway.
-4. Expand the Journal into a Life Observatory with recent episodes and
-   motivation history.
-5. Add richer but still bounded environmental affordances only when they reuse the existing sensory/motor path.
+The 38 headless pet checks include bounded intention gates, spatial exploration
+memory, feedback after missed autonomous play, personality-dependent idle
+micro-animation, compact prompt grounding, and a deterministic six-hour
+life-state replay. Headless tests do not replace live desktop testing or
+real-model latency/quality measurements.
 
-The goal is not constant performance. Quiet observation and rest are valid
-states; the pet should have an internal life without being forced to chatter.
+## Deliberate next steps
+
+1. Independently persist additional pets only after a stable multi-pet identity
+   and migration model exists.
+2. Extend world affordances only when the full sensory → connectome → body
+   path remains intact.
+3. Add a readable Life Observatory for recent episodes and motivation history.
+4. Benchmark existing tiny GGUF models before considering any quantized
+   replacement; compare size, RSS, latency, throughput, and text quality.
+5. Keep the pet free to be quiet. More dialogue or more motion is not
+   automatically more lifelike.
