@@ -22,15 +22,20 @@ Run from the repository root:
 """
 from __future__ import annotations
 
+import argparse
 import ast
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "nervepet"
 SKIP_PARTS = {"tests", "__pycache__"}
 # The connectome/body parity layer is deliberately kept verbatim.
 PARITY_DIRS = {"simcore", "body"}
+DEFAULT_MAX_ENTROPY = 60.0
+# Public compatibility/query methods are intentionally callable by downstream users.
+PUBLIC_API = {"concentration_at", "attractant_vector", "autonomous_intent"}
 
 # Measured before the 2026-12 cleanup, with the same formula.  Keeping the
 # baseline here makes the reduction reproducible instead of a number in prose.
@@ -112,7 +117,7 @@ def measure() -> dict:
                     used.add(a.asname or a.name)
                     used.add(a.name)
 
-    dead_defs = [d for d in defs if d[0] not in used and d[0] not in ("main", "run")]
+    dead_defs = [d for d in defs if d[0] not in used and d[0] not in ("main", "run") and d[0] not in PUBLIC_API]
 
     unused_imports: list[tuple[str, str]] = []
     for p in paths:
@@ -189,4 +194,17 @@ def measure() -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(measure(), ensure_ascii=False, indent=2))
+    parser = argparse.ArgumentParser(description="Report or enforce pet-layer engineering entropy.")
+    parser.add_argument("--check", action="store_true",
+                        help="exit nonzero when the entropy index exceeds the budget")
+    parser.add_argument("--max", type=float, default=DEFAULT_MAX_ENTROPY,
+                        help=f"maximum allowed entropy index (default: {DEFAULT_MAX_ENTROPY})")
+    args = parser.parse_args()
+    report = measure()
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    if args.check and report["entropy_index"] > args.max:
+        print(
+            f"engineering entropy {report['entropy_index']:.2f} exceeds budget {args.max:.2f}",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)

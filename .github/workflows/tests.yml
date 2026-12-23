@@ -31,5 +31,7 @@ jobs:
         run: PATH=/usr/bin:/bin ./run.sh --behaviortest
       - name: Run pet checks
         run: PATH=/usr/bin:/bin ./run.sh --pettest
+      - name: Enforce engineering entropy budget
+        run: /usr/bin/python3 tools/entropy_report.py --check --max 60
       - name: Build the Python wheel
         run: /usr/bin/python3 -m pip wheel . --no-deps --no-build-isolation --wheel-dir /tmp/wheels

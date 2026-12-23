@@ -196,7 +196,7 @@ FlyWire v783 的 23,210 个胞体位置；交互回路使用其中 668 个神经
 ./run.sh --simtest          # 6 项回路不变量
 ./run.sh --behaviortest     # 21 项模拟到身体的检查
 ./run.sh --pettest          # 38 项无头宠物检查
-python3 tools/entropy_report.py
+python3 tools/entropy_report.py --check --max 60
 python3 tools/bench_runtime.py
 ```
 
