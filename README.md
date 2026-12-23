@@ -221,7 +221,7 @@ characters go to a bounded recovery station (12 items / 8 MB). See
 ./run.sh --simtest          # 6 circuit invariants
 ./run.sh --behaviortest     # 21 simulation-to-body checks
 ./run.sh --pettest          # 38 headless pet checks
-python3 tools/entropy_report.py
+python3 tools/entropy_report.py --check --max 80
 python3 tools/bench_runtime.py
 ```
 
