@@ -178,7 +178,7 @@ NervePet 当前是 Linux 桌面应用。它不是完整果蝇脑模拟，不是�
 - 宠物通过气味场感知泡泡，DNa/DNp09 等真实回路决定转向与移动。
 - 成功碰到自主 explore 泡泡时，记录实际到达坐标、事件上下文、结果和当时需求/情绪/人格快照。
 - 成功探索降低 curiosity / boredom，提升少量 valence / confidence，并更新 curiosity / persistence。
-- 自主玩耍在期限内未成功时，轻微提高 boredom / frustration 并降低少量 confidence。
+- 自主泡泡目标（play 或 explore）超时未完成时，目前共用 missed-play 反馈：轻微提高 boredom / frustration 并降低少量 confidence；该记忆事件暂时归入共享的 `play` 类型。
 - 用户返回桌面或开始拖动/抱起时，自主泡泡被清除，不会把中断算成失败，也不会发放成功奖励。
 - 用户手动移除自主泡泡不会给宠物成功玩耍奖励。
 
