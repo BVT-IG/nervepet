@@ -34,7 +34,7 @@ connecting a real connectome simulation to an interactive application.
   BeeLLM-Somnia 13M, run through a bundled `llama-server`. Output is only text
   bubbles and a local journal: no audio generation, speech synthesis, or playback.
   A compact trait/mood cue keeps each tiny model grounded in its current inner state. There is no model import,
-  no ONNX, no telemetry, no account, and no runtime network access.
+  no ONNX, no telemetry, no account, and no external network access (model requests use localhost only).
 - **A body worth looking at.** Built-in characters 咕咕 and 初代小飞 are drawn
   procedurally with cairo. Blinks, breathing, and subtle idle posture now reflect
   the pet's learned curiosity, caution, playfulness, and stress. Custom characters
@@ -183,8 +183,9 @@ pet a slow internal state:
   reached desktop location in the existing local profile JSON.
 - **Autonomous intention:** a deterministic motivation planner weighs needs,
   applies safety/energy/idle gates, and emits an explainable, bounded intention
-  for a stationary play bubble. Odour sensing still drives the real DNa/DNp09
-  pathway; the circuit remains authoritative for movement.
+  for either a nearby play bubble or a spatially novel exploration target.
+  Odour sensing still drives the real DNa/DNp09 pathway; the circuit remains
+  authoritative for movement. Other motivation scores are observational only.
 
 The digital-life layer is **not** a claim that the 668-neuron circuit contains
 mammalian-style emotions or consciousness. It does not set `Fly.state`, fake a
@@ -192,7 +193,8 @@ giant-fibre spike, or override locomotion. The older `Profile.mood` remains a
 coarse display/chatter value; `life_state.emotions` is the richer modelled
 affect. The primary persistent pet owns the saved life state; additional
 temporary pets use transient life models. See
-[docs/DIGITAL_LIFE.md](docs/DIGITAL_LIFE.md) for details and limits.
+[docs/DIGITAL_LIFE.md](docs/DIGITAL_LIFE.md) for details and limits, and
+[docs/ARCHITECTURE.zh-CN.md](docs/ARCHITECTURE.zh-CN.md) for the full architecture.
 
 ## Character system
 
