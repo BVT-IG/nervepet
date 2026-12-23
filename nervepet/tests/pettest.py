@@ -27,6 +27,7 @@ from ..pet.characters import (
 )
 from ..pet.particles import ParticleField
 from ..pet.profile import ACHIEVEMENT_BY_ID, Profile, ProfileStore, level_info
+from ..pet.life import LifeModel
 from ..pet.parts import PART_KEYS, default_dna, normalize_dna
 from ..pet.skins import MAIN_SKINS, SKIN_ORDER, SKINS, get_skin
 from ..pet.soul import LINES, SKIN_LINES, PetSoul
@@ -123,6 +124,46 @@ def run() -> int:
         return ok, f"{a['title']} -> {b['title']} -> {c['title']}"
 
     check("bond levels and progress", check_levels)
+
+    # ---------------------------------------------------------- digital life
+
+    def check_life_model():
+        life = LifeModel()
+        before_social = life.needs["social"]
+        before_boredom = life.needs["boredom"]
+        life.on_pet()
+        petted = life.needs["social"] < before_social
+        life.update(60.0, State.IDLE, idle_seconds=900.0, typing_level=0.0)
+        boredom_grows = life.needs["boredom"] > before_boredom
+        life.on_startle()
+        stress_grows = life.emotions["stress"] > 0.06
+        snapshot = life.snapshot()
+        restored = LifeModel(snapshot)
+        roundtrip = restored.snapshot() == snapshot
+        bounded = all(0.0 <= v <= 1.0 for group in
+                      (restored.needs, restored.emotions, restored.personality)
+                      for v in group.values())
+        return petted and boredom_grows and stress_grows and roundtrip and bounded, (
+            f"social={life.needs['social']:.2f} boredom={life.needs['boredom']:.2f} "
+            f"stress={life.emotions['stress']:.2f} roundtrip={roundtrip}"
+        )
+
+    check("needs, affect and personality state evolve and round-trip", check_life_model)
+
+    def check_life_persistence():
+        with tempfile.TemporaryDirectory() as d:
+            store = ProfileStore(os.path.join(d, "profile.json"))
+            profile = Profile.create("capybara")
+            life = LifeModel(profile.life_state)
+            life.on_feed()
+            life.update(2.0, State.FEEDING, satiety=0.8)
+            profile.life_state = life.snapshot()
+            store.save(profile)
+            loaded = store.load()
+            ok = loaded is not None and loaded.life_state == profile.life_state
+            return ok, f"life_state persisted={ok}"
+
+    check("digital life state persists in the existing profile", check_life_persistence)
 
     # --------------------------------------------------------------- soul
 
