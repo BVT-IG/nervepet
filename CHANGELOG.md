@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Make autonomous exploration spatially novel: select the least-visited of four safe edge waypoints using the pet's saved exploration episodes; ordinary play keeps its nearby target.
+- Keep the same modeled odour-to-connectome path and add a deterministic waypoint-selection regression check.
+
+
 - Add a compact, always-present personality/mood cue to tiny-model prompts, grounding text in the pet's current inner state without expanding the context budget substantially.
 - Add regression coverage for stable trait and mood grounding.
 
