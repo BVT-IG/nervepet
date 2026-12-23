@@ -228,7 +228,7 @@ class Profile:
         }
         if isinstance(metadata, dict):
             safe = {}
-            for key in ("kind", "importance", "context", "outcome",
+            for key in ("kind", "importance", "context", "outcome", "position",
                         "needs", "emotions", "personality", "learning_count"):
                 value = metadata.get(key)
                 if isinstance(value, (str, int, float, bool)):
