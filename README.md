@@ -101,7 +101,7 @@ Useful flags:
 ./run.sh --brain           # open the brain window at startup
 ./run.sh --skin fly        # start with 初代小飞
 ./run.sh --skin capybara   # start with 咕咕
-./run.sh --pettest         # headless companion checks (30)
+./run.sh --pettest         # headless companion checks (31)
 ```
 
 ## How it works
@@ -176,10 +176,10 @@ pet a slow internal state:
   playfulness; small clamped changes follow repeated real interactions.
 - **Episodic memory:** salient events record context, outcome, importance, and
   snapshots of the state in the existing profile JSON.
-- **Autonomous play:** after sustained user inactivity, high boredom or
-  curiosity may place a stationary, non-edible bubble. The bubble is only an
-  environmental affordance; odour sensing still drives the real DNa/DNp09
-  pathway, and the circuit remains authoritative for movement.
+- **Autonomous intention:** a deterministic motivation planner weighs needs,
+  applies safety/energy/idle gates, and emits an explainable, bounded intention
+  for a stationary play bubble. Odour sensing still drives the real DNa/DNp09
+  pathway; the circuit remains authoritative for movement.
 
 The digital-life layer is **not** a claim that the 668-neuron circuit contains
 mammalian-style emotions or consciousness. It does not set `Fly.state`, fake a
@@ -216,7 +216,7 @@ characters go to a bounded recovery station (12 items / 8 MB). See
 ```sh
 ./run.sh --simtest          # 6 circuit invariants
 ./run.sh --behaviortest     # 21 simulation-to-body checks
-./run.sh --pettest          # 30 headless pet checks
+./run.sh --pettest          # 31 headless pet checks
 python3 tools/entropy_report.py
 python3 tools/bench_runtime.py
 ```

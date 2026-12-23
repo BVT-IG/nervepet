@@ -171,6 +171,37 @@ def run() -> int:
 
     check("autonomous intent follows needs and respects safety", check_autonomous_intent)
 
+    def check_motivation_planner():
+        from ..pet.motivation import Intention, MotivationPlanner
+        life = LifeModel()
+        life.needs["boredom"] = 0.92
+        life.needs["curiosity"] = 0.88
+        planner = MotivationPlanner()
+        plan = planner.choose(life, idle_seconds=90.0, body_state=State.IDLE)
+        short_idle = planner.choose(life, idle_seconds=10.0)
+        sleeping = planner.choose(life, idle_seconds=90.0, body_state=State.SLEEPING)
+        carried = planner.choose(life, idle_seconds=90.0, carried=True)
+        no_target = planner.choose(life, idle_seconds=90.0, target_available=False)
+        life.needs["safety"] = 0.9
+        unsafe = planner.choose(life, idle_seconds=90.0)
+        valid = (isinstance(plan, Intention) and plan.action == "play"
+                 and plan.target == "stationary_bubble"
+                 and 0.0 <= plan.score <= 1.0
+                 and 0.0 <= plan.confidence <= 0.99
+                 and plan.duration_s > 0.0)
+        gated = all(x is None for x in
+                    (short_idle, sleeping, carried, no_target, unsafe))
+        # The legacy string API remains stable for the app's current caller.
+        life.needs["safety"] = 0.0
+        legacy = life.autonomous_intent() == "play"
+        return valid and gated and legacy, (
+            f"plan={getattr(plan, 'action', None)} score={getattr(plan, 'score', 0):.2f} "
+            f"confidence={getattr(plan, 'confidence', 0):.2f} gates={gated} legacy={legacy}"
+        )
+
+    check("motivation planner returns bounded intentions and enforces safety gates",
+          check_motivation_planner)
+
     check("needs, affect and personality state evolve and round-trip", check_life_model)
 
     def check_life_persistence():
