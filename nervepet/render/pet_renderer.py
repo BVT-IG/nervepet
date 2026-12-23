@@ -1438,90 +1438,106 @@ class PetRenderer:
         if style == "none":
             return
         colors = spec["colors"]
-        outline = colors["outline"]
-        flap = 0.0 if pose.sleeping else math.sin(pose.t * (36 if pose.flying else 12)) * (0.24 if pose.flying else 0.10)
+        flap = 0.0 if pose.sleeping else math.sin(
+            pose.t * (36 if pose.flying else 12)
+        ) * (0.24 if pose.flying else 0.10)
         if style == "bat":
-            for side in (-1, 1):
-                cr.save()
-                cr.translate(-22, -102)
-                cr.rotate(side * (0.18 + flap * 0.5))
-                cr.move_to(0, 0)
-                cr.curve_to(-18, -18, -34, -14, -46, -2)
-                cr.line_to(-30, 4)
-                cr.line_to(-38, 13)
-                cr.line_to(-20, 9)
-                cr.line_to(-22, 20)
-                cr.curve_to(-10, 12, -2, 6, 0, 0)
-                cr.close_path()
-                cr.set_source_rgba(*_rgba(_shade(colors["fur"], 0.45), 0.88))
-                cr.fill_preserve()
-                cr.set_source_rgba(*_rgba(outline, 0.85))
-                cr.set_line_width(1.4)
-                cr.stroke()
-                cr.restore()
+            self._part_wings_bat(cr, colors, colors["outline"], flap)
         elif style == "angel":
-            for side in (-1, 1):
-                cr.save()
-                cr.translate(-25, -101)
-                cr.rotate(side * (0.25 + flap * 0.4))
-                for k in range(3):
-                    _fill_ellipse(cr, -18 - k * 10, -4 - k * 7, 18, 8,
-                                  (1.0, 0.98, 0.94), stroke=(0.72, 0.64, 0.58),
-                                  lw=1.0, alpha=0.78)
-                cr.restore()
+            self._part_wings_angel(cr, flap)
         elif style == "crystal":
-            for side in (-1, 1):
-                cr.save()
-                cr.translate(-24, -103)
-                cr.rotate(side * (0.30 + flap * 0.6))
-                cr.move_to(0, 0)
-                cr.line_to(-34, -14)
-                cr.line_to(-28, 1)
-                cr.line_to(-38, 13)
-                cr.line_to(-8, 8)
-                cr.close_path()
-                cr.set_source_rgba(*_rgba(colors["light"], 0.34))
-                cr.fill_preserve()
-                cr.set_source_rgba(*_rgba(outline, 0.65))
-                cr.set_line_width(1.2)
-                cr.stroke()
-                cr.restore()
+            self._part_wings_crystal(cr, colors, colors["outline"], flap)
         elif style == "shard":
-            for side in (-1, 1):
-                cr.save()
-                cr.translate(-22, -104)
-                cr.rotate(side * (0.55 + flap * 0.8))
-                for k in range(3):
-                    cr.move_to(0, 0)
-                    cr.line_to(-12 - k * 8, -10 - k * 3)
-                    cr.line_to(-5 - k * 4, 2 + k * 3)
-                    cr.close_path()
-                    cr.set_source_rgba(*_rgba(colors["light"], 0.32 - k * 0.06))
-                    cr.fill_preserve()
-                    cr.set_source_rgba(*_rgba(outline, 0.55))
-                    cr.set_line_width(1.0)
-                    cr.stroke()
-                cr.restore()
-        else:  # fly
-            for ox, oy, rot, length, width in (
-                (-29.0, -108.0, -2.32, 63.0, 20.0),
-                (-9.0, -111.0, -0.88, 58.0, 19.0),
-            ):
-                cr.save()
-                cr.translate(ox, oy)
-                cr.rotate(rot + flap)
-                cr.move_to(0.0, 0.0)
-                cr.curve_to(length * 0.30, -width * 0.62, length * 0.80,
-                            -width * 0.55, length, -width * 0.05)
-                cr.curve_to(length * 0.80, width * 0.62, length * 0.25,
-                            width * 0.55, 0.0, 0.0)
+            self._part_wings_shard(cr, colors, colors["outline"], flap)
+        else:
+            self._part_wings_fly(cr, flap)
+
+    def _part_wings_bat(self, cr, colors, outline, flap) -> None:
+        for side in (-1, 1):
+            cr.save()
+            cr.translate(-22, -102)
+            cr.rotate(side * (0.18 + flap * 0.5))
+            cr.move_to(0, 0)
+            cr.curve_to(-18, -18, -34, -14, -46, -2)
+            cr.line_to(-30, 4)
+            cr.line_to(-38, 13)
+            cr.line_to(-20, 9)
+            cr.line_to(-22, 20)
+            cr.curve_to(-10, 12, -2, 6, 0, 0)
+            cr.close_path()
+            cr.set_source_rgba(*_rgba(_shade(colors["fur"], 0.45), 0.88))
+            cr.fill_preserve()
+            cr.set_source_rgba(*_rgba(outline, 0.85))
+            cr.set_line_width(1.4)
+            cr.stroke()
+            cr.restore()
+
+    def _part_wings_angel(self, cr, flap) -> None:
+        for side in (-1, 1):
+            cr.save()
+            cr.translate(-25, -101)
+            cr.rotate(side * (0.25 + flap * 0.4))
+            for k in range(3):
+                _fill_ellipse(cr, -18 - k * 10, -4 - k * 7, 18, 8,
+                              (1.0, 0.98, 0.94), stroke=(0.72, 0.64, 0.58),
+                              lw=1.0, alpha=0.78)
+            cr.restore()
+
+    def _part_wings_crystal(self, cr, colors, outline, flap) -> None:
+        for side in (-1, 1):
+            cr.save()
+            cr.translate(-24, -103)
+            cr.rotate(side * (0.30 + flap * 0.6))
+            cr.move_to(0, 0)
+            cr.line_to(-34, -14)
+            cr.line_to(-28, 1)
+            cr.line_to(-38, 13)
+            cr.line_to(-8, 8)
+            cr.close_path()
+            cr.set_source_rgba(*_rgba(colors["light"], 0.34))
+            cr.fill_preserve()
+            cr.set_source_rgba(*_rgba(outline, 0.65))
+            cr.set_line_width(1.2)
+            cr.stroke()
+            cr.restore()
+
+    def _part_wings_shard(self, cr, colors, outline, flap) -> None:
+        for side in (-1, 1):
+            cr.save()
+            cr.translate(-22, -104)
+            cr.rotate(side * (0.55 + flap * 0.8))
+            for k in range(3):
+                cr.move_to(0, 0)
+                cr.line_to(-12 - k * 8, -10 - k * 3)
+                cr.line_to(-5 - k * 4, 2 + k * 3)
                 cr.close_path()
-                cr.set_source_rgba(*_rgba((0.88, 0.93, 1.0), 0.34))
+                cr.set_source_rgba(*_rgba(colors["light"], 0.32 - k * 0.06))
                 cr.fill_preserve()
-                cr.set_source_rgba(*_rgba((0.42, 0.54, 0.66), 0.66))
-                cr.set_line_width(1.2)
+                cr.set_source_rgba(*_rgba(outline, 0.55))
+                cr.set_line_width(1.0)
                 cr.stroke()
-                cr.restore()
+            cr.restore()
+
+    def _part_wings_fly(self, cr, flap) -> None:
+        for ox, oy, rot, length, width in (
+            (-29.0, -108.0, -2.32, 63.0, 20.0),
+            (-9.0, -111.0, -0.88, 58.0, 19.0),
+        ):
+            cr.save()
+            cr.translate(ox, oy)
+            cr.rotate(rot + flap)
+            cr.move_to(0.0, 0.0)
+            cr.curve_to(length * 0.30, -width * 0.62, length * 0.80,
+                        -width * 0.55, length, -width * 0.05)
+            cr.curve_to(length * 0.80, width * 0.62, length * 0.25,
+                        width * 0.55, 0.0, 0.0)
+            cr.close_path()
+            cr.set_source_rgba(*_rgba((0.88, 0.93, 1.0), 0.34))
+            cr.fill_preserve()
+            cr.set_source_rgba(*_rgba((0.42, 0.54, 0.66), 0.66))
+            cr.set_line_width(1.2)
+            cr.stroke()
+            cr.restore()
 
     def _part_accessory(self, cr, pose, spec, head) -> None:
         extra = spec.get("accessory", "none")
