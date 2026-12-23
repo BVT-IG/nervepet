@@ -131,9 +131,9 @@ With no sugar on screen every sugar input is zero and guarded by the same
 `> 0.001` tests as upstream's other sensory inputs, so the simulation is
 bit-identical to the faithful port.
 
-## Intention planner coverage
+## Intention planner and spatial exploration coverage
 
-The digital-life suite verifies that motivation proposals are bounded and explainable, that idle/body-state/carry/target/safety gates are enforced, and that the legacy string-returning API remains compatible. These checks do not alter the upstream connectome or behaviour parity boundary.
+The pet suite verifies bounded and explainable motivation proposals, idle/body-state/carry/target/safety/energy gates, and compatibility of the legacy string-returning API. Spatial novelty selection is deterministic: it chooses the screen-edge waypoint whose nearest saved exploration episode is farthest away. A successful explore catch stores the reached scene coordinate; an expired self-started play attempt applies a small negative feedback; user return/carry interruption does not count as failure. None of these checks changes the upstream connectome or body parity boundary.
 
 ## Pet layer: `--pettest` — 38 headless checks
 
@@ -148,7 +148,7 @@ upstream parity suites. It is deterministic, needs no display and no GTK:
 | world | a toy attracts via the odour field but is never edible; treats are edible |
 | artwork | all eight skins draw distinct art with an in-bounds hit ellipse; state changes animate every skin; speech bubble is above the pet; petting changes the face; renderer factory covers the wardrobe |
 | dialogue | 29 groups / 203 lines with the missing-you and neural-line groups; character-specific identity lines; sleeping dream-talk; LLM reply filter allows free speech but rejects prompt echoes, AI self-reference and repeated sentences; AI body note uses recent body events |
-| neural rendering | high neural rates add no continuous visual change; a giant-fibre startle draws the transient electric ring/arcs |
+| neural rendering | high neural rates add no continuous visual change; personality traits affect only bounded idle micro-animation; a giant-fibre startle draws the transient electric ring/arcs |
 
 What the suite deliberately does **not** cover: compositor stacking, XShape
 input regions, pointer grabs, tray icons, the journal GTK window, or starting a
