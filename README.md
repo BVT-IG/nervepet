@@ -45,9 +45,9 @@ connecting a real connectome simulation to an interactive application.
 - **An explainable digital-life layer.** Needs, affect, and personality evolve
   from observed body state, idle time, and real interactions. The primary pet's
   state persists in its profile; a low-risk autonomous play affordance is
-  available after sustained inactivity, while the 668-neuron circuit still owns
-  movement.
-- **Reproducible checks.** Two upstream-derived simulation suites plus 37
+  available after sustained inactivity. Exploration targets favor locations
+  far from remembered discoveries, while the 668-neuron circuit still owns movement.
+- **Reproducible checks.** Two upstream-derived simulation suites plus 38
   headless pet tests protect the neural/body parity and the interaction layer.
 
 ## Quick start
@@ -104,7 +104,7 @@ Useful flags:
 ./run.sh --brain           # open the brain window at startup
 ./run.sh --skin fly        # start with 初代小飞
 ./run.sh --skin capybara   # start with 咕咕
-./run.sh --pettest         # headless companion checks (37)
+./run.sh --pettest         # headless companion checks (38)
 ```
 
 ## How it works
@@ -220,7 +220,7 @@ characters go to a bounded recovery station (12 items / 8 MB). See
 ```sh
 ./run.sh --simtest          # 6 circuit invariants
 ./run.sh --behaviortest     # 21 simulation-to-body checks
-./run.sh --pettest          # 37 headless pet checks
+./run.sh --pettest          # 38 headless pet checks
 python3 tools/entropy_report.py
 python3 tools/bench_runtime.py
 ```
