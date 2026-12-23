@@ -9,6 +9,7 @@ companionship layer that sits on top of the connectome.
 from __future__ import annotations
 
 import json
+import math
 import os
 import tempfile
 import time
@@ -213,12 +214,34 @@ class Profile:
         if key is not None:
             self.today()[key] += n
 
-    def add_memory(self, text: str, icon: str = "·") -> None:
-        self.memories.append({
+    def add_memory(self, text: str, icon: str = "·", *,
+                   metadata: dict | None = None) -> None:
+        """Append a journal entry, optionally with structured episodic context.
+
+        The visible text remains backward-compatible; metadata is bounded and
+        contains only local pet state, never keyboard contents or screenshots.
+        """
+        entry = {
             "time": time.time(),
-            "text": str(text),
-            "icon": icon,
-        })
+            "text": str(text)[:500],
+            "icon": str(icon)[:8],
+        }
+        if isinstance(metadata, dict):
+            safe = {}
+            for key in ("kind", "importance", "context", "outcome",
+                        "needs", "emotions", "personality", "learning_count"):
+                value = metadata.get(key)
+                if isinstance(value, (str, int, float, bool)):
+                    safe[key] = value
+                elif isinstance(value, dict):
+                    safe[key] = {
+                        str(k)[:32]: max(0.0, min(1.0, float(v)))
+                        for k, v in list(value.items())[:16]
+                        if isinstance(v, (int, float)) and math.isfinite(float(v))
+                    }
+            if safe:
+                entry["metadata"] = safe
+        self.memories.append(entry)
         if len(self.memories) > 200:
             self.memories = self.memories[-200:]
 
