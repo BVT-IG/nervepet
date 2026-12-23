@@ -75,7 +75,7 @@ class LifeModel:
         self.last_reason = str(raw.get("last_reason") or defaults["last_reason"])[:180]
         counts = raw.get("learning_counts", {})
         self.learning_counts = {key: max(0, int(counts.get(key, 0))) for key in ("pet", "feed", "play", "startle", "sleep", "wake") if isinstance(counts, dict)}
-        for key in ("pet", "feed", "play", "startle"):
+        for key in ("pet", "feed", "play", "startle", "sleep", "wake"):
             self.learning_counts.setdefault(key, 0)
         self.motivations: dict[str, float] = {}
 
