@@ -131,6 +131,10 @@ With no sugar on screen every sugar input is zero and guarded by the same
 `> 0.001` tests as upstream's other sensory inputs, so the simulation is
 bit-identical to the faithful port.
 
+## Intention planner coverage
+
+The digital-life suite verifies that motivation proposals are bounded and explainable, that idle/body-state/carry/target/safety gates are enforced, and that the legacy string-returning API remains compatible. These checks do not alter the upstream connectome or behaviour parity boundary.
+
 ## Pet layer: `--pettest` — 19 headless checks
 
 The pet layer is new, so it gets its own suite rather than changing the
