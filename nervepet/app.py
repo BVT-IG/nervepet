@@ -963,7 +963,8 @@ class NervePet:
         else:
             why = f"DNp09 前进指令 {neural.get('fwd', 0.0):.1f} Hz，还没到出发的阈值"
             label = "发呆"
-        return f"此刻：{label} · {why}"
+        life_summary = self.soul.life.summary() if self.soul is not None else ""
+        return f"此刻：{label} · {why}\n{life_summary}"
 
     # ------------------------------------------------------------- loop
 
