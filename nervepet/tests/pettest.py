@@ -131,10 +131,12 @@ def run() -> int:
         life = LifeModel()
         before_social = life.needs["social"]
         before_boredom = life.needs["boredom"]
+        before_curiosity = life.needs["curiosity"]
         life.on_pet()
         petted = life.needs["social"] < before_social
         life.update(60.0, State.IDLE, idle_seconds=900.0, typing_level=0.0)
         boredom_grows = life.needs["boredom"] > before_boredom
+        curiosity_grows = life.needs["curiosity"] > before_curiosity
         life.on_startle()
         stress_grows = life.emotions["stress"] > 0.06
         before_playfulness = life.personality["playfulness"]
@@ -151,7 +153,7 @@ def run() -> int:
                       for v in group.values())
         malformed = LifeModel({"learning_counts": {"pet": "bad", "play": -4}})
         safe_counts = all(v >= 0 for v in malformed.learning_counts.values())
-        return (petted and boredom_grows and stress_grows and learned_playfulness
+        return (petted and boredom_grows and curiosity_grows and stress_grows and learned_playfulness
                 and learned_caution and roundtrip and bounded and safe_counts), (
             f"social={life.needs['social']:.2f} boredom={life.needs['boredom']:.2f} "
             f"stress={life.emotions['stress']:.2f} learned={learned_playfulness}/{learned_caution} "
