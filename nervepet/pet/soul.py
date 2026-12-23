@@ -480,7 +480,29 @@ class PetSoul:
                         "recorded memory (do not invent details): " + str(memory)[:120]
                         + " You may gently refer to this real past event."
                     )
-            return random.choice(prompts)
+            traits = self.life.personality
+            trait = max(traits, key=traits.get) if traits else "curiosity"
+            trait_word = {
+                "curiosity": "curious", "sociability": "social",
+                "caution": "cautious", "activity": "active",
+                "persistence": "stubborn", "playfulness": "playful",
+            }.get(trait, "curious")
+            emotions = self.life.emotions
+            if emotions.get("stress", 0.0) >= 0.6:
+                mood = "uneasy"
+            elif emotions.get("frustration", 0.0) >= 0.6:
+                mood = "grumpy"
+            elif emotions.get("valence", 0.0) >= 0.65:
+                mood = "happy"
+            elif emotions.get("arousal", 0.0) >= 0.65:
+                mood = "excited"
+            elif getattr(self._state, "value", self._state) == "sleeping":
+                mood = "sleepy"
+            else:
+                mood = "quiet"
+            # A tiny, always-present inner cue gives the character continuity
+            # without spending a large part of the 128-token Loaf context.
+            return f"temperament: {trait_word}; mood: {mood}. {random.choice(prompts)}"
         return "随便说一句简短的话。"
 
 
