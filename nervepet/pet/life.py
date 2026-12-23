@@ -253,6 +253,22 @@ class LifeModel:
         }
         self.last_reason = labels[self.last_motivation]
 
+    def autonomous_intent(self) -> str | None:
+        """Choose a low-risk self-directed activity from current needs.
+
+        This selects an environmental affordance only; it never sets body state
+        or movement. The existing sensory field and connectome remain in charge.
+        """
+        self._score_motivations()
+        n = self.needs
+        if n["safety"] >= 0.72 or n["energy"] >= 0.88:
+            return None
+        if n["boredom"] >= 0.62 and self.motivations.get("play", 0.0) >= 0.34:
+            return "play"
+        if n["curiosity"] >= 0.78 and n["boredom"] >= 0.48:
+            return "explore"
+        return None
+
     def summary(self) -> str:
         n = self.needs
         e = self.emotions
