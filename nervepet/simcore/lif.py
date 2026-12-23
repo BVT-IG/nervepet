@@ -189,6 +189,7 @@ class LIFSim:
         v = self.v
         refr = self.refr
         spiked_sample: list[tuple[int, bool]] = []
+        rate_alpha = float(self.RATE_ALPHA)
 
         for _ in range(ms):
             self.sim_ms += 1
@@ -275,7 +276,7 @@ class LIFSim:
                     self._gf_latch = True
             else:
                 gc = _ZERO_GROUPS
-            a = float(self.RATE_ALPHA)
+            a = rate_alpha
             self.rate_loom += (gc[_G_LOOM] * 1000.0 / max(1, len(self.loom_left) + len(self.loom_right)) - self.rate_loom) * a
             self.rate_dna_l += (gc[_G_DNAL] * 1000.0 / max(1, len(self.dna_l)) - self.rate_dna_l) * a
             self.rate_dna_r += (gc[_G_DNAR] * 1000.0 / max(1, len(self.dna_r)) - self.rate_dna_r) * a
