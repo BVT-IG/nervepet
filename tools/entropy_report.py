@@ -33,7 +33,9 @@ ROOT = Path(__file__).resolve().parent.parent / "nervepet"
 SKIP_PARTS = {"tests", "__pycache__"}
 # The connectome/body parity layer is deliberately kept verbatim.
 PARITY_DIRS = {"simcore", "body"}
-DEFAULT_MAX_ENTROPY = 80.0
+DEFAULT_MAX_ENTROPY = 60.0
+# Public compatibility/query methods are intentionally callable by downstream users.
+PUBLIC_API = {"concentration_at", "attractant_vector", "autonomous_intent"}
 
 # Measured before the 2026-12 cleanup, with the same formula.  Keeping the
 # baseline here makes the reduction reproducible instead of a number in prose.
@@ -115,7 +117,7 @@ def measure() -> dict:
                     used.add(a.asname or a.name)
                     used.add(a.name)
 
-    dead_defs = [d for d in defs if d[0] not in used and d[0] not in ("main", "run")]
+    dead_defs = [d for d in defs if d[0] not in used and d[0] not in ("main", "run") and d[0] not in PUBLIC_API]
 
     unused_imports: list[tuple[str, str]] = []
     for p in paths:
