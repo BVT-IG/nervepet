@@ -171,6 +171,12 @@ class LifeModel:
         needs["hunger"] = min(needs["hunger"], max(0.0, 1.0 - satiety) * 0.92 + 0.08)
 
         active = state in ("walking", "flying", "grooming")
+        if idle > 45.0 and not active and state != "sleeping":
+            needs["curiosity"] = min(
+                1.0, needs["curiosity"] + dt * 0.0007 * (0.5 + traits["curiosity"])
+            )
+        elif active:
+            needs["curiosity"] = max(0.0, needs["curiosity"] - dt * 0.001)
         if state == "sleeping":
             needs["energy"] = max(0.0, needs["energy"] - dt * 0.025)
         else:
