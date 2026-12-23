@@ -37,7 +37,7 @@ NervePet 是一个开源 Linux 桌面宠物。它不是循环播放的动画：�
 - **可解释的数字生命层。** 需求、情绪与人格会随身体状态、空闲时间和真实互动
   缓慢演化；主宠物的状态保存在 profile 中。长时间无互动后可能出现低风险的
   自主玩耍环境物，但移动仍由 668 神经元回路负责。
-- **可复现的验证。** 两套源自上游的模拟/行为测试，加上 35 项无头宠物测试。
+- **可复现的验证。** 两套源自上游的模拟/行为测试，加上 36 项无头宠物测试。
 
 ## 快速开始
 
@@ -92,7 +92,7 @@ sudo apt install python3-numpy python3-cairo python3-xlib python3-gi \
 ./run.sh --brain           # 启动时打开脑窗口
 ./run.sh --skin fly        # 以初代小飞启动
 ./run.sh --skin capybara   # 以咕咕启动
-./run.sh --pettest         # 35 项无头陪伴测试
+./run.sh --pettest         # 36 项无头陪伴测试
 ```
 
 ## 工作原理
