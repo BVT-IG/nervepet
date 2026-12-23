@@ -2,7 +2,7 @@
 
 > **After the pet conversion.** The connectome simulation and the `Fly`
 > behaviour state machine are unchanged, so the two upstream-derived suites
-> below still guard them. The pet layer adds `--pettest` (35 headless checks);
+> below still guard them. The pet layer adds `--pettest` (36 headless checks);
 > it reads `Fly` state and the sim's firing rates but never drives them. See
 > the last section.
 
@@ -135,7 +135,7 @@ bit-identical to the faithful port.
 
 The digital-life suite verifies that motivation proposals are bounded and explainable, that idle/body-state/carry/target/safety gates are enforced, and that the legacy string-returning API remains compatible. These checks do not alter the upstream connectome or behaviour parity boundary.
 
-## Pet layer: `--pettest` — 35 headless checks
+## Pet layer: `--pettest` — 36 headless checks
 
 The pet layer is new, so it gets its own suite rather than changing the
 upstream parity suites. It is deterministic, needs no display and no GTK:
