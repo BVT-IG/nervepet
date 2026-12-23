@@ -42,7 +42,8 @@ the whole emotional state.
 ### Personality and learning
 
 Six traits are persisted: curiosity, sociability, caution, activity,
-persistence, and playfulness. Learning is intentionally tiny and bounded
+persistence, and playfulness. A recorded negative startle outcome raises
+caution by 0.0015; a positive outcome would apply the inverse delta. Learning is intentionally tiny and bounded
 (`[0.05, 0.95]`). Example per-event changes:
 
 | Observed event | Trait update |
