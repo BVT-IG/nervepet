@@ -470,7 +470,7 @@ class PetSoul:
                 prompts.append(f"the tiny brain buzzes at {pop:.1f} hertz. react.")
             if self._recent_events and random.random() < 0.30:
                 prompts.append(
-                    "body note: you just experienced: " + ", ".join(self._recent_events[-2:])
+                    "body note: you just experienced: " + ", ".join(self._recent_events[-3:])
                     + ". react however you like."
                 )
             if self.profile is not None and self.profile.memories and random.random() < 0.35:
