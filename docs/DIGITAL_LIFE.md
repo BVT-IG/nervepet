@@ -133,7 +133,8 @@ outcome feedback + episodic memory
 - A successful explore catch calls `PetSoul.explored(x, y)`, lowers curiosity
   and boredom slightly, applies a small positive affect update, and records the
   actual reached scene coordinate.
-- A timed-out self-started play attempt gently increases boredom and
+- A timed-out self-started bubble attempt (whether play or explore) currently
+  uses the shared missed-play feedback: it gently increases boredom and
   frustration and slightly reduces confidence.
 - Returning desktop activity or beginning a carry removes the autonomous
   bubble without a failure penalty.
