@@ -457,6 +457,13 @@ class PetSoul:
                 prompts.append(
                     "body note: " + ", ".join(self._recent_events[-3:]) + ". say one thing."
                 )
+            if self.profile is not None and self.profile.memories and random.random() < 0.35:
+                memory = self.profile.memories[-1].get("text", "")
+                if memory:
+                    prompts.append(
+                        "recorded memory (do not invent details): " + str(memory)[:120]
+                        + " You may gently refer to this real past event."
+                    )
             return random.choice(prompts)
         return "随便说一句简短的话。"
 
