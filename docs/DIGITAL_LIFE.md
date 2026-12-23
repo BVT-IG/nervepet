@@ -102,24 +102,24 @@ per-frame bookkeeping inexpensive.
 
 ## Validation
 
-`--pettest` covers 32 headless checks, including the digital-life model and the
-petting-throttle/life-state regression. CI runs `--simtest`,
-`--behaviortest`, `--pettest`, and a wheel build. The integration smoke test for
-autonomous play creation/cleanup is exercised under Xvfb.
+`--pettest` covers 36 headless checks. A deterministic six-hour simulation is
+replayed twice to verify bounded needs/affect/personality, exact snapshot
+reproducibility, persistence round-trips, and distinct motivation profiles.
+CI runs `--simtest`, `--behaviortest`, `--pettest`, and a wheel build. The
+integration smoke test for autonomous play creation/cleanup is exercised under
+Xvfb.
 
 ## Next increments
 
-1. Add long-running seeded simulations for needs stability, autonomy cadence,
-   bounded state, persistence, and distinct personality trajectories.
-2. Persist additional pets independently once the multi-pet profile model
+1. Persist additional pets independently once the multi-pet profile model
    exists; today only the primary pet's life state is durable.
-3. Decide whether to unify the legacy `Profile.mood` with
+2. Decide whether to unify the legacy `Profile.mood` with
    `life_state.emotions`, and expose both clearly in the Journal if not.
-4. Connect more motivations to safe, existing world affordances without
+3. Connect more motivations to safe, existing world affordances without
    bypassing the connectome's motor pathway.
-5. Expand the Journal into a Life Observatory with recent episodes and
+4. Expand the Journal into a Life Observatory with recent episodes and
    motivation history.
-6. Give `explore` a real, bounded environmental affordance distinct from play.
+5. Give `explore` a real, bounded environmental affordance distinct from play.
 
 The goal is not constant performance. Quiet observation and rest are valid
 states; the pet should have an internal life without being forced to chatter.
