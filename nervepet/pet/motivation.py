@@ -5,7 +5,37 @@ The connectome and Fly state machine remain authoritative for movement.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
+
+
+def select_novel_location(origin, bounds, visited=(), margin: float = 48.0):
+    """Choose the least-visited of four safe edge waypoints deterministically."""
+    width, height = max(96.0, float(bounds[0])), max(96.0, float(bounds[1]))
+    margin = max(24.0, min(float(margin), min(width, height) * 0.25))
+    ox, oy = float(origin[0]), float(origin[1])
+    candidates = (
+        (-width / 2 + margin, 0.0),
+        (width / 2 - margin, 0.0),
+        (0.0, -height / 2 + margin),
+        (0.0, height / 2 - margin),
+    )
+    prior = []
+    for point in visited:
+        try:
+            x, y = float(point[0]), float(point[1])
+            if math.isfinite(x) and math.isfinite(y):
+                prior.append((x, y))
+        except (TypeError, ValueError, IndexError, OverflowError):
+            continue
+
+    def score(point):
+        distance = (min(math.hypot(point[0] - x, point[1] - y)
+                        for x, y in prior) if prior else
+                    math.hypot(point[0] - ox, point[1] - oy))
+        return distance, math.hypot(point[0] - ox, point[1] - oy)
+
+    return max(candidates, key=score)
 
 
 @dataclass(frozen=True)
@@ -59,8 +89,8 @@ class MotivationPlanner:
         elif curiosity >= 0.78 and boredom >= 0.48:
             action = "explore"
             score = scores["explore"]
-            reason = "好奇心较高且有些无聊，想靠近一个新刺激。"
-            duration = 24.0
+            reason = "好奇心较高，想去一个很少探索过的位置看看。"
+            duration = 32.0
         else:
             return None
 
@@ -68,7 +98,7 @@ class MotivationPlanner:
         confidence = max(0.0, min(0.99, 0.55 + score * 0.4))
         return Intention(
             action=action,
-            target="stationary_bubble",
+            target="novel_location" if action == "explore" else "stationary_bubble",
             reason=reason,
             score=score,
             confidence=confidence,
