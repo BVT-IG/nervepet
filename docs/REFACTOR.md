@@ -10,7 +10,7 @@ E = 10*dead_defs + 5*unused_imports + 8*long_functions
 ```
 
 `simcore/` 与 `body/` 是连接组/身体 parity 层，保持冻结；`tests/` 不计入。
-基线是 2026-12-17 清理前的 253.65。`tools/entropy_report.py` 可以直接复现。
+基线是 2026-12-17 清理前的 253.65。`tools/entropy_report.py` 可以直接复现；CI 将工程熵预算固定为 **80.0**，超过即失败，避免后续功能堆积成复杂度回归。
 
 ## 当前结果
 
