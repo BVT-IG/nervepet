@@ -137,15 +137,23 @@ def run() -> int:
         boredom_grows = life.needs["boredom"] > before_boredom
         life.on_startle()
         stress_grows = life.emotions["stress"] > 0.06
+        before_playfulness = life.personality["playfulness"]
+        life.observe_event("play")
+        learned_playfulness = life.personality["playfulness"] > before_playfulness
+        before_caution = life.personality["caution"]
+        life.observe_event("startle", "negative")
+        learned_caution = life.personality["caution"] > before_caution
         snapshot = life.snapshot()
         restored = LifeModel(snapshot)
         roundtrip = restored.snapshot() == snapshot
         bounded = all(0.0 <= v <= 1.0 for group in
                       (restored.needs, restored.emotions, restored.personality)
                       for v in group.values())
-        return petted and boredom_grows and stress_grows and roundtrip and bounded, (
+        return (petted and boredom_grows and stress_grows and learned_playfulness
+                and learned_caution and roundtrip and bounded), (
             f"social={life.needs['social']:.2f} boredom={life.needs['boredom']:.2f} "
-            f"stress={life.emotions['stress']:.2f} roundtrip={roundtrip}"
+            f"stress={life.emotions['stress']:.2f} learned={learned_playfulness}/{learned_caution} "
+            f"roundtrip={roundtrip}"
         )
 
     check("needs, affect and personality state evolve and round-trip", check_life_model)
@@ -158,10 +166,18 @@ def run() -> int:
             life.on_feed()
             life.update(2.0, State.FEEDING, satiety=0.8)
             profile.life_state = life.snapshot()
+            profile.add_memory("第一次成功进食。", "🍪", metadata={
+                "kind": "feed", "importance": 0.7, "context": "feeding",
+                "outcome": "positive", "needs": life.needs,
+                "emotions": life.emotions, "personality": life.personality,
+                "learning_count": 1,
+            })
             store.save(profile)
             loaded = store.load()
-            ok = loaded is not None and loaded.life_state == profile.life_state
-            return ok, f"life_state persisted={ok}"
+            ok = (loaded is not None and loaded.life_state == profile.life_state
+                  and loaded.memories[-1].get("metadata", {}).get("kind") == "feed"
+                  and loaded.memories[-1].get("metadata", {}).get("learning_count") == 1)
+            return ok, f"life_state and episodic metadata persisted={ok}"
 
     check("digital life state persists in the existing profile", check_life_persistence)
 
