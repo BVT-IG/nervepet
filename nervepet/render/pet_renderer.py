@@ -1111,6 +1111,12 @@ class PetRenderer:
         fur, outline = colors["fur"], colors["outline"]
         shape = spec.get("head", "round")
         cr.save()
+        self._part_head_decoration(cr, hx, hy, colors, fur, outline, shape)
+        self._part_head_shape(cr, hx, hy, colors, fur, outline, shape)
+        self._part_head_face(cr, hx, hy, pose, spec, colors, outline)
+        cr.restore()
+
+    def _part_head_decoration(self, cr, hx, hy, colors, fur, outline, shape) -> None:
         if shape == "cat":
             for ex, flip in ((hx - 18, -1.0), (hx + 18, 1.0)):
                 cr.save()
@@ -1141,6 +1147,8 @@ class PetRenderer:
                 cr.set_line_width(1.8)
                 cr.stroke()
                 cr.restore()
+
+    def _part_head_shape(self, cr, hx, hy, colors, fur, outline, shape) -> None:
         if shape == "square":
             _round_rect(cr, hx - 28, hy - 23, 56, 46, 15)
             cr.set_source(_body_grad(hx, hy, 28, 23, fur, colors["light"]))
@@ -1175,6 +1183,8 @@ class PetRenderer:
             _fill_ellipse(cr, hx, hy, 28, 25,
                           _body_grad(hx, hy, 28, 25, fur, colors["light"]),
                           stroke=outline, lw=2.4)
+
+    def _part_head_face(self, cr, hx, hy, pose, spec, colors, outline) -> None:
         _fill_ellipse(cr, hx + 28, hy + 12, 19, 14, colors["muzzle"], alpha=0.96)
         eye_y = hy - 2
         for ex in (hx - 7, hx + 20):
@@ -1188,7 +1198,6 @@ class PetRenderer:
                alpha=0.26 + 0.18 * (pose.happy or pose.petted))
         if pose.sleeping:
             _sleep_bubble(cr, hx + 42, hy - 5 + math.sin(pose.t * 1.4) * 2.0)
-        cr.restore()
 
     def _part_eye(self, cr, x, y, pose, spec, iris, outline, lid_color) -> None:
         style = spec.get("eyes", "big")
