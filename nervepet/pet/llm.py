@@ -29,7 +29,7 @@ from pathlib import Path
 
 # Default dialogue model: LoafLM-10M F32 (cat companion, license: other,
 # project owner confirmed use).  BeeLLM-Somnia 13M Q8_0 (Apache-2.0) is kept
-# as the smaller fallback/alternative.  Both are local random-speech models;
+# as the smaller fallback/alternative.  Both are local random-text models;
 # the fixed Chinese bank is separate and mixed in for occasional Chinese.
 _MODEL_CANDIDATES = (
     "/usr/share/nervepet/models/LoafLM-10M-F32.gguf",
