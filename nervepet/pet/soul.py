@@ -647,9 +647,10 @@ class PetSoul:
         sleeping = state is State.SLEEPING
         if sleeping and not self._was_sleeping:
             self._note("fell asleep")
-            self._remember_life_event("feed", "它进入了睡眠状态，暂时停止活动。", "🌙", importance=0.35, cooldown=3600.0)
+            self._remember_life_event("sleep", "它进入了睡眠状态，暂时停止活动。", "🌙", importance=0.35, cooldown=3600.0)
         elif not sleeping and self._was_sleeping:
             self._note("woke up")
+            self._remember_life_event("wake", "它结束了睡眠，重新开始观察环境。", "☀️", importance=0.35, cooldown=3600.0)
         self._was_sleeping = sleeping
 
         self._handle_gf(signals)
