@@ -103,7 +103,7 @@ class LifeModel:
             "pet": {"sociability": 0.0020},
             "feed": {"persistence": 0.0008},
             "play": {"playfulness": 0.0018, "curiosity": 0.0008},
-            "startle": {"caution": 0.0015},
+            "startle": {"caution": -0.0015},
         }.get(event, {})
         sign = -1.0 if outcome == "negative" else 1.0
         for trait, amount in deltas.items():
