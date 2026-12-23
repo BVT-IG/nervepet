@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Add a deterministic six-hour digital-life replay check for bounded state, exact reproducibility, persistence round-trips, and personality-distinct motivation.
+- Keep NervePet text-only: no audio generation, speech synthesis, or sound playback subsystem.
+
+
 - Add personality-driven idle micro-animation: curiosity/caution/stress affect subtle tilt, playfulness affects tiny idle bounce, and breathing is visible while awake and asleep.
 - Add headless coverage that checks personality changes alter the idle pose.
 
