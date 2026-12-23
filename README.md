@@ -101,7 +101,7 @@ Useful flags:
 ./run.sh --brain           # open the brain window at startup
 ./run.sh --skin fly        # start with 初代小飞
 ./run.sh --skin capybara   # start with 咕咕
-./run.sh --pettest         # headless companion checks (33)
+./run.sh --pettest         # headless companion checks (34)
 ```
 
 ## How it works
@@ -174,8 +174,9 @@ pet a slow internal state:
   frustration, updated with inertia and bounded to `[0, 1]`.
 - **Personality:** curiosity, sociability, caution, activity, persistence, and
   playfulness; small clamped changes follow repeated real interactions.
-- **Episodic memory:** salient events record context, outcome, importance, and
-  snapshots of the state in the existing profile JSON.
+- **Episodic and spatial memory:** salient events record context, outcome,
+  importance, and state snapshots; successful exploration also remembers the
+  reached desktop location in the existing local profile JSON.
 - **Autonomous intention:** a deterministic motivation planner weighs needs,
   applies safety/energy/idle gates, and emits an explainable, bounded intention
   for a stationary play bubble. Odour sensing still drives the real DNa/DNp09
@@ -216,7 +217,7 @@ characters go to a bounded recovery station (12 items / 8 MB). See
 ```sh
 ./run.sh --simtest          # 6 circuit invariants
 ./run.sh --behaviortest     # 21 simulation-to-body checks
-./run.sh --pettest          # 33 headless pet checks
+./run.sh --pettest          # 34 headless pet checks
 python3 tools/entropy_report.py
 python3 tools/bench_runtime.py
 ```

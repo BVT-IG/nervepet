@@ -499,7 +499,8 @@ class PetSoul:
     def _remember_life_event(self, kind: str, text: str, icon: str,
                              *, outcome: str = "positive",
                              importance: float = 0.5,
-                             cooldown: float = 300.0) -> None:
+                             cooldown: float = 300.0,
+                             position: str | None = None) -> None:
         """Learn from an observed event; write only salient episodes to disk."""
         learned = self.life.observe_event(kind, outcome)
         if self.profile is None:
@@ -516,6 +517,7 @@ class PetSoul:
                 "importance": max(0.0, min(1.0, importance)),
                 "context": str(getattr(self._state, "name", self._state)).lower(),
                 "outcome": outcome,
+                "position": position or "",
                 "learning_count": learned["count"],
                 "needs": snapshot["needs"],
                 "emotions": snapshot["emotions"],
@@ -602,6 +604,20 @@ class PetSoul:
             "play", "它尝试追逐一个泡泡，但这次没有追上。", "🫧",
             outcome="negative", importance=0.25, cooldown=240.0,
         )
+
+    def explored(self, x: float, y: float) -> None:
+        """Remember a newly reached desktop location as a small discovery."""
+        self.life.on_explore()
+        self._note("discovered a new desktop spot")
+        self._remember_life_event(
+            "explore", "它探索并到达了桌面上的一个新位置。", "✦",
+            importance=0.45, cooldown=180.0,
+            position=f"{float(x):.0f},{float(y):.0f}",
+        )
+        self._add_mood(0.04)
+        self.happy = max(self.happy, 0.35)
+        self.particles.sparkles(count=4)
+        self.show("curious", force=True)
 
     def pounced(self) -> None:
         self.life.on_play()

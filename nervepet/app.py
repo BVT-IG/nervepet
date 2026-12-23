@@ -302,6 +302,7 @@ class NervePet:
         self.toy_cd = 0.0
         self._autonomous_toy_cd = 0.0
         self._toy_autonomous = False
+        self._autonomous_toy_action = "play"
         self._autonomous_toy_age = 0.0
         self._autonomous_toy_duration = 24.0
         self._drag_view: PetView | None = None
@@ -817,6 +818,7 @@ class NervePet:
         self.sugar_views.append(SugarView(drop, self.monitor, on_click=self.remove_drop))
         self.toy_drop = drop
         self._toy_autonomous = autonomous
+        self._autonomous_toy_action = "play"
         self._autonomous_toy_age = 0.0
         for view in self.views:
             view.overlay.raise_()
@@ -827,7 +829,9 @@ class NervePet:
             return
         self.toy_drop = None
         was_autonomous = self._toy_autonomous
+        autonomous_action = self._autonomous_toy_action
         self._toy_autonomous = False
+        self._autonomous_toy_action = "play"
         self._autonomous_toy_age = 0.0
         self.toy_cd = 2.0
         if drop in self.sugar.drops:
@@ -836,7 +840,9 @@ class NervePet:
         if self.views:
             soul = self.views[0].soul
             if soul is not None:
-                if not (was_autonomous and not by_pet):
+                if was_autonomous and by_pet and autonomous_action == "explore":
+                    soul.explored(drop.x, drop.y)
+                elif not (was_autonomous and not by_pet):
                     soul.pounced()
                 if not by_pet:
                     soul.show("pop", seconds=1.8, force=True)
@@ -850,6 +856,7 @@ class NervePet:
         drop = self.toy_drop
         self.toy_drop = None
         self._toy_autonomous = False
+        self._autonomous_toy_action = "play"
         self._autonomous_toy_age = 0.0
         if drop is not None and drop in self.sugar.drops:
             self.sugar.drops.remove(drop)
@@ -895,6 +902,7 @@ class NervePet:
                 )
                 if plan is not None and plan.action in ("play", "explore") and self._autonomous_toy_cd <= 0.0:
                     self._spawn_toy(autonomous=True)
+                    self._autonomous_toy_action = plan.action
                     self._autonomous_toy_duration = max(8.0, min(60.0, plan.duration_s))
                     self._autonomous_toy_cd = 30.0 if plan.action == "play" else 45.0
                 return

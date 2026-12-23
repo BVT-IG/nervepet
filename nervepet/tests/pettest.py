@@ -186,6 +186,23 @@ def run() -> int:
     check("missed autonomous play feeds back into needs, affect and personality",
           check_missed_autonomous_play)
 
+    def check_exploration_memory():
+        profile = Profile.create("capybara")
+        soul = PetSoul(profile=profile, skin="capybara")
+        before = soul.life.needs["curiosity"]
+        soul.explored(123.0, -45.0)
+        entry = profile.memories[-1]
+        meta = entry.get("metadata", {})
+        ok = (soul.life.learning_counts.get("explore") == 1
+              and soul.life.needs["curiosity"] < before
+              and meta.get("kind") == "explore"
+              and meta.get("position") == "123,-45"
+              and "discovered a new desktop spot" in soul._recent_events)
+        return ok, f"explore_count={soul.life.learning_counts.get('explore')} position={meta.get('position')} curiosity={before:.2f}->{soul.life.needs['curiosity']:.2f}"
+
+    check("exploration success creates a spatial episodic memory",
+          check_exploration_memory)
+
     def check_motivation_planner():
         from ..pet.motivation import Intention, MotivationPlanner
         life = LifeModel()
