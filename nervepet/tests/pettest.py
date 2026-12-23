@@ -286,17 +286,17 @@ def run() -> int:
         smell = field.concentration_at(0.0, 0.0)
         contact = field.contact(0.0, 0.0)
         vx, vy, mag = field.attractant_vector(0.0, 0.0)
-        expected = (min(1.0, mag * max(0.0, 1.0 - 0.0)),
-                    min(1.0, mag * max(0.0, 1.0 - 0.0)))
         sensed = sugar_sense(field, 0.0, 0.0, 0.0, 0.0)
         bearing = math.atan2(vy, vx)
         shaped = math.copysign(abs(bearing / math.pi) ** 0.6, bearing / math.pi) if mag > 0 else 0.0
         expected_left = min(1.0, mag * max(0.0, shaped))
         expected_right = min(1.0, mag * max(0.0, -shaped))
+        expected_appetite = min(1.0, mag * (0.4 + 0.6 * max(0.0, math.cos(bearing))))
         equivalent = (abs(sensed.smell - smell) < 1e-12
                       and sensed.contact is contact
                       and abs(sensed.steer_left - expected_left) < 1e-12
-                      and abs(sensed.steer_right - expected_right) < 1e-12)
+                      and abs(sensed.steer_right - expected_right) < 1e-12
+                      and abs(sensed.appetite - expected_appetite) < 1e-12)
         ok = (not toy.edible and toy_contact is None
               and sensed_toy.smell > 0 and sensed_toy.contact is None
               and sensed_both.smell > 0 and field_treat is t2
