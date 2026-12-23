@@ -102,7 +102,7 @@ per-frame bookkeeping inexpensive.
 
 ## Validation
 
-`--pettest` covers 30 headless checks, including the digital-life model and the
+`--pettest` covers 31 headless checks, including the digital-life model and the
 petting-throttle/life-state regression. CI runs `--simtest`,
 `--behaviortest`, `--pettest`, and a wheel build. The integration smoke test for
 autonomous play creation/cleanup is exercised under Xvfb.
