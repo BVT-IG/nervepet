@@ -450,6 +450,8 @@ class PetSoul:
                 prompts.append(f"the circuit hums at {pop:.1f} hertz. say one thing.")
             if random.random() < 0.25:
                 prompts.append(f"the pet feels {self._state}. say one thing.")
+            if random.random() < 0.25:
+                prompts.append("inner life: " + self.life.summary() + " 请结合当前感受说一句简短的话。")
             if self._recent_events and random.random() < 0.35:
                 prompts.append(
                     "body note: " + ", ".join(self._recent_events[-3:]) + ". say one thing."
