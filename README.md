@@ -93,7 +93,7 @@ package does, under the notices in [docs/AI_DIALOGUE.md](docs/AI_DIALOGUE.md).
 | Tray → Journal | Open the local journal and live neural readouts. |
 | Tray → Character Studio | Build a custom character from parts; manage recovery. |
 | Tray → AI Models | Switch between LoafLM-10M and BeeLLM-13M. |
-| Tray → AI Speech | Toggle local AI dialogue at runtime. |
+| Tray → AI Dialogue | Toggle local AI dialogue at runtime. |
 
 Useful flags:
 
@@ -102,7 +102,7 @@ Useful flags:
 ./run.sh --brain           # open the brain window at startup
 ./run.sh --skin fly        # start with 初代小飞
 ./run.sh --skin capybara   # start with 咕咕
-./run.sh --pettest         # headless companion checks (35)
+./run.sh --pettest         # headless companion checks (36)
 ```
 
 ## How it works
