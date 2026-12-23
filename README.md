@@ -176,6 +176,10 @@ pet a slow internal state:
   playfulness; small clamped changes follow repeated real interactions.
 - **Episodic memory:** salient events record context, outcome, importance, and
   snapshots of the state in the existing profile JSON.
+- **Autonomous intention:** a deterministic motivation planner weighs needs,
+  applies safety/energy/idle gates, and emits an explainable, bounded intention
+  for a stationary play bubble. Odour sensing still drives the real DNa/DNp09
+  pathway; the circuit remains authoritative for movement.
 - **Autonomous play:** after sustained user inactivity, high boredom or
   curiosity may place a stationary, non-edible bubble. The bubble is only an
   environmental affordance; odour sensing still drives the real DNa/DNp09
