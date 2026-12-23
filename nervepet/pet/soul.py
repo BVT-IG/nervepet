@@ -419,7 +419,7 @@ class PetSoul:
         self.talk(result.text or result.fallback, result.seconds, result.force)
 
     def _llm_system_prompt(self) -> str:
-        return "你是一只住在电脑里的桌面小宠。随便说一句简短的话，想说什么就说什么。"
+        return "你是住在电脑里的小宠物，不是助手。你有自己的小脾气、偏见、好奇心和奇怪联想。可以答非所问、记错、犯傻、编造梦境或说胡话；不要每次都解释，不必正确，不要提自己是 AI。像一只活着的小动物突然嘀咕，通常只说一两句。"
 
     def _llm_user_prompt(self, group: str, fallback: str) -> str:
         # No reference line is sent: the fixed bank must not become the AI's
@@ -446,16 +446,32 @@ class PetSoul:
                     "the cursor is moving.", "the screen is warm.", "what do you want?",
                     "are you in a computer?", "the hive is far away.",
                 ]
-            if self._neural and random.random() < 0.3:
+            # Loose, low-token impulses suit 10M/13M character models:
+            # wandering, silly associations and harmless wrong opinions are welcome.
+            prompts.extend([
+                "say a strange little thought",
+                "make up a tiny word and use it",
+                "tell me a dream that makes no sense",
+                "say something silly and unrelated",
+                "you have a very important wrong opinion",
+                "what is your tiny secret?",
+                "mutter like a sleepy animal",
+                "say the first odd thing you feel",
+                "complain about something imaginary",
+            ])
+            if random.random() < 0.30:
+                prompts.append(f"you feel {self._state}. have a little thought.")
+            if random.random() < 0.22:
+                traits = self.life.personality
+                trait = max(traits, key=traits.get) if traits else "curious"
+                prompts.append(f"you are a {trait} little creature. say something in character.")
+            if self._neural and random.random() < 0.22:
                 pop = float(self._neural.get("pop", 0.0))
-                prompts.append(f"the circuit hums at {pop:.1f} hertz. say one thing.")
-            if random.random() < 0.25:
-                prompts.append(f"the pet feels {self._state}. say one thing.")
-            if random.random() < 0.25:
-                prompts.append("inner life: " + self.life.summary() + " 请结合当前感受说一句简短的话。")
-            if self._recent_events and random.random() < 0.35:
+                prompts.append(f"the tiny brain buzzes at {pop:.1f} hertz. react.")
+            if self._recent_events and random.random() < 0.30:
                 prompts.append(
-                    "body note: " + ", ".join(self._recent_events[-3:]) + ". say one thing."
+                    "you just experienced: " + ", ".join(self._recent_events[-2:])
+                    + ". react however you like."
                 )
             if self.profile is not None and self.profile.memories and random.random() < 0.35:
                 memory = self.profile.memories[-1].get("text", "")
