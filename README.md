@@ -30,11 +30,11 @@ connecting a real connectome simulation to an interactive application.
 - **Observable science.** The brain window shows 23,210 reconstructed soma
   positions. Clicking a region injects current into the nearest circuit
   neurons; clicking GF makes the pet escape through the real pathway.
-- **Local, private AI.** Two tiny fixed text models, LoafLM-10M and
-  BeeLLM-Somnia 13M, run through a bundled `llama-server`. Output is text-only:
-  no audio generation, speech synthesis, or playback. A compact trait/mood cue
-  keeps each tiny model grounded in its current inner state. There is no model import,
-  no ONNX, no telemetry, no account, and no runtime network access.
+- **Local, private, text-only AI.** Two tiny fixed text models, LoafLM-10M and
+  BeeLLM-Somnia 13M, run through a bundled `llama-server`. Output is only text
+  bubbles and a local journal: no audio generation, speech synthesis, or playback.
+  A compact trait/mood cue keeps each tiny model grounded in its current inner state. There is no model import,
+  no ONNX, no telemetry, no account, and no external network access (model requests use localhost only).
 - **A body worth looking at.** Built-in characters 咕咕 and 初代小飞 are drawn
   procedurally with cairo. Blinks, breathing, and subtle idle posture now reflect
   the pet's learned curiosity, caution, playfulness, and stress. Custom characters
@@ -44,9 +44,10 @@ connecting a real connectome simulation to an interactive application.
   atomically.
 - **An explainable digital-life layer.** Needs, affect, and personality evolve
   from observed body state, idle time, and real interactions. The primary pet's
-  state persists in its profile; a low-risk autonomous play affordance is
-  available after sustained inactivity. Exploration targets favor locations
-  far from remembered discoveries, while the 668-neuron circuit still owns movement.
+  state persists in its profile; low-risk play or exploration affordances may
+  appear after sustained inactivity and safety/energy gates. Exploration targets
+  favor locations far from remembered discoveries; only play and explore are
+  currently autonomous actions, and the 668-neuron circuit still owns movement.
 - **Reproducible checks.** Two upstream-derived simulation suites plus 38
   headless pet tests protect the neural/body parity and the interaction layer.
 
@@ -182,8 +183,9 @@ pet a slow internal state:
   reached desktop location in the existing local profile JSON.
 - **Autonomous intention:** a deterministic motivation planner weighs needs,
   applies safety/energy/idle gates, and emits an explainable, bounded intention
-  for a stationary play bubble. Odour sensing still drives the real DNa/DNp09
-  pathway; the circuit remains authoritative for movement.
+  for either a nearby play bubble or a spatially novel exploration target.
+  Odour sensing still drives the real DNa/DNp09 pathway; the circuit remains
+  authoritative for movement. Other motivation scores are observational only.
 
 The digital-life layer is **not** a claim that the 668-neuron circuit contains
 mammalian-style emotions or consciousness. It does not set `Fly.state`, fake a
@@ -191,7 +193,8 @@ giant-fibre spike, or override locomotion. The older `Profile.mood` remains a
 coarse display/chatter value; `life_state.emotions` is the richer modelled
 affect. The primary persistent pet owns the saved life state; additional
 temporary pets use transient life models. See
-[docs/DIGITAL_LIFE.md](docs/DIGITAL_LIFE.md) for details and limits.
+[docs/DIGITAL_LIFE.md](docs/DIGITAL_LIFE.md) for details and limits, and
+[docs/ARCHITECTURE.zh-CN.md](docs/ARCHITECTURE.zh-CN.md) for the full architecture.
 
 ## Character system
 
@@ -259,6 +262,16 @@ model, or a learning system. Its scope is deliberately narrow:
 The code is MIT-licensed. The FlyWire-derived data under `upstream/data/` is
 **CC BY-NC 4.0** and is therefore for non-commercial use; see
 [DATA_LICENSE.md](DATA_LICENSE.md). Model licenses are documented separately.
+
+## Architecture and design references
+
+- [Detailed architecture and digital-life reference (简体中文)](docs/ARCHITECTURE.zh-CN.md)
+- [Digital-life model, planner, memory and safety gates](docs/DIGITAL_LIFE.md)
+- [Tiny text models, sampling, fallback and privacy](docs/AI_DIALOGUE.md)
+- [Renderer, character parts and visual/behavior boundaries](docs/PET_DESIGN.md)
+- [Upstream parity and regression coverage](docs/PARITY.md)
+- [Engineering entropy and runtime efficiency](docs/REFACTOR.md)
+- [Windows port status and required backend work](docs/WINDOWS.md)
 
 ## Project layout
 

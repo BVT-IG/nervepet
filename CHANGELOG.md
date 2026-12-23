@@ -1,49 +1,21 @@
 ## Unreleased
 
-- Split long procedural head and wing renderers into smaller helpers without changing drawing order or appearance; the engineering entropy score falls to 31.55 (87.6% below baseline), with no long functions.
+### Documentation
 
+- Add a detailed architecture reference covering the connectome/body boundary, needs, affect, personality, motivation gates, spatial novelty, episodic memory, text-only tiny-model dialogue, renderer behavior, persistence, and test limitations.
+- Correct digital-life, renderer, AI, and parity documentation to match the current implementation.
+- Clarify that only play/explore are autonomous actions today; other motivation scores are observational, not implemented behaviors.
+- Explicitly document the text-only product scope: no audio, speech synthesis, or sound playback.
 
-- Make autonomous exploration spatially novel: select the least-visited of four safe edge waypoints using the pet's saved exploration episodes; ordinary play keeps its nearby target.
-- Keep the same modeled odour-to-connectome path and add a deterministic waypoint-selection regression check.
+### Behavior and engineering
 
-
-- Add a compact, always-present personality/mood cue to tiny-model prompts, grounding text in the pet's current inner state without expanding the context budget substantially.
-- Add regression coverage for stable trait and mood grounding.
-
-
-- Add a deterministic six-hour digital-life replay check for bounded state, exact reproducibility, persistence round-trips, and personality-distinct motivation.
-- Keep NervePet text-only: no audio generation, speech synthesis, or sound playback subsystem.
-
-
-- Add personality-driven idle micro-animation: curiosity/caution/stress affect subtle tilt, playfulness affects tiny idle bounce, and breathing is visible while awake and asleep.
-- Add headless coverage that checks personality changes alter the idle pose.
-
-## Unreleased
-
-- Record successful autonomous exploration as a spatial episodic memory, including the reached desktop coordinates.
-- Learn a small curiosity/persistence update from exploration and allow later dialogue to retrieve the actual discovery.
-- Add a regression check for spatial discovery persistence.
-
-## Unreleased
-
-- Close the autonomous play loop: intentions now have bounded lifetimes, successful catches are rewarded, and missed attempts gently update boredom, frustration and playfulness.
-- User return/carry interruption cancels autonomous play without penalizing the pet.
-- Add a regression check for learning from missed autonomous play.
-
-## Unreleased
-
-- Keep LoafLM-10M and BeeLLM-Somnia 13M as the default tiny voice models; do not grow the default footprint for generic chat capability.
-- Make free speech more characterful with short personality/emotion impulses and high-entropy sampling, allowing harmless mistakes, tangents, dream fragments and nonsense.
-- Add regression coverage for the tiny-model sampling budget and prompt path.
+- Make autonomous exploration spatially novel using saved exploration episodes and four safe screen-edge waypoints.
+- Add feedback from missed autonomous play and persist successful exploration coordinates.
+- Add personality-driven idle micro-animation and compact inner-state cues for tiny-model text.
+- Split long renderer methods and enforce a CI engineering-entropy budget of 60.0.
+- Current measured entropy index: 31.55 (87.6% below the 253.65 baseline); 38 headless pet checks.
 
 # Changelog
-
-## Unreleased
-
-- Add a deterministic motivation planner that turns existing needs and motivation scores into explainable, bounded intentions.
-- Gate autonomous intentions on sustained idle time, body state, carrying state, target availability, safety pressure, and energy pressure.
-- Preserve the legacy `autonomous_intent()` API and keep movement under the existing FlyWire connectome and body state machine.
-- Add headless regression coverage and document the intention-planning boundary.
 
 ## 1.3.0 — 2026-12-23
 
