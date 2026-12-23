@@ -32,7 +32,8 @@ connecting a real connectome simulation to an interactive application.
   neurons; clicking GF makes the pet escape through the real pathway.
 - **Local, private AI.** Two tiny fixed text models, LoafLM-10M and
   BeeLLM-Somnia 13M, run through a bundled `llama-server`. Output is text-only:
-  no audio generation, speech synthesis, or playback. There is no model import,
+  no audio generation, speech synthesis, or playback. A compact trait/mood cue
+  keeps each tiny model grounded in its current inner state. There is no model import,
   no ONNX, no telemetry, no account, and no runtime network access.
 - **A body worth looking at.** Built-in characters 咕咕 and 初代小飞 are drawn
   procedurally with cairo. Blinks, breathing, and subtle idle posture now reflect
