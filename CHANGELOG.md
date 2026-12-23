@@ -17,13 +17,6 @@
 
 # Changelog
 
-## Unreleased
-
-- Add a deterministic motivation planner that turns existing needs and motivation scores into explainable, bounded intentions.
-- Gate autonomous intentions on sustained idle time, body state, carrying state, target availability, safety pressure, and energy pressure.
-- Preserve the legacy `autonomous_intent()` API and keep movement under the existing FlyWire connectome and body state machine.
-- Add headless regression coverage and document the intention-planning boundary.
-
 ## 1.3.0 — 2026-12-23
 
 ### Digital life
