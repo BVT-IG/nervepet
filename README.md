@@ -39,7 +39,12 @@ connecting a real connectome simulation to an interactive application.
 - **Companionship that accumulates.** Petting, treats, and play raise mood and
   bond, unlock achievements, and write a local journal that is saved
   atomically.
-- **Reproducible checks.** Two upstream-derived simulation suites plus 26
+- **An explainable digital-life layer.** Needs, affect, and personality evolve
+  from observed body state, idle time, and real interactions. The primary pet's
+  state persists in its profile; a low-risk autonomous play affordance is
+  available after sustained inactivity, while the 668-neuron circuit still owns
+  movement.
+- **Reproducible checks.** Two upstream-derived simulation suites plus 30
   headless pet tests protect the neural/body parity and the interaction layer.
 
 ## Quick start
@@ -96,7 +101,7 @@ Useful flags:
 ./run.sh --brain           # open the brain window at startup
 ./run.sh --skin fly        # start with 初代小飞
 ./run.sh --skin capybara   # start with 咕咕
-./run.sh --pettest         # headless companion checks (26)
+./run.sh --pettest         # headless companion checks (30)
 ```
 
 ## How it works
@@ -158,6 +163,32 @@ The dialogue layer is intentionally separate from the body:
 See [docs/AI_DIALOGUE.md](docs/AI_DIALOGUE.md) for model cards, sampling,
 licensing, and privacy details.
 
+## Digital life
+
+A separate, explicitly modelled layer (`nervepet/pet/life.py`) gives the primary
+pet a slow internal state:
+
+- **Needs:** hunger, energy pressure, curiosity, comfort, social need, boredom,
+  and safety pressure.
+- **Affect:** valence, arousal, stress, curiosity, attachment, confidence, and
+  frustration, updated with inertia and bounded to `[0, 1]`.
+- **Personality:** curiosity, sociability, caution, activity, persistence, and
+  playfulness; small clamped changes follow repeated real interactions.
+- **Episodic memory:** salient events record context, outcome, importance, and
+  snapshots of the state in the existing profile JSON.
+- **Autonomous play:** after sustained user inactivity, high boredom or
+  curiosity may place a stationary, non-edible bubble. The bubble is only an
+  environmental affordance; odour sensing still drives the real DNa/DNp09
+  pathway, and the circuit remains authoritative for movement.
+
+The digital-life layer is **not** a claim that the 668-neuron circuit contains
+mammalian-style emotions or consciousness. It does not set `Fly.state`, fake a
+giant-fibre spike, or override locomotion. The older `Profile.mood` remains a
+coarse display/chatter value; `life_state.emotions` is the richer modelled
+affect. The primary persistent pet owns the saved life state; additional
+temporary pets use transient life models. See
+[docs/DIGITAL_LIFE.md](docs/DIGITAL_LIFE.md) for details and limits.
+
 ## Character system
 
 Built-in characters are **咕咕** (capybara) and **初代小飞** (the original fly).
@@ -185,7 +216,7 @@ characters go to a bounded recovery station (12 items / 8 MB). See
 ```sh
 ./run.sh --simtest          # 6 circuit invariants
 ./run.sh --behaviortest     # 21 simulation-to-body checks
-./run.sh --pettest          # 26 headless pet checks
+./run.sh --pettest          # 30 headless pet checks
 python3 tools/entropy_report.py
 python3 tools/bench_runtime.py
 ```
@@ -212,6 +243,8 @@ model, or a learning system. Its scope is deliberately narrow:
   behavioural state machine are modelled around the circuit.
 - The two dialogue models are very small character models. Their output is
   often random or nonsensical by design; they are not assistants.
+- The digital-life needs, affect, personality, and episodic memory are
+  modelled above the circuit; they are not properties of the 668 neurons.
 - The characters are original procedural art inspired by popular animal
   characters; they are not official assets and are not affiliated with any
   rights holder.
@@ -229,7 +262,7 @@ The code is MIT-licensed. The FlyWire-derived data under `upstream/data/` is
 nervepet/
 ├── simcore/          # FlyWire data loader, LIF simulation, signal builder
 ├── body/             # fly state machine and gait model
-├── pet/              # skins, parts, characters, profile, soul, dialogue, AI
+├── pet/              # skins, parts, characters, profile, soul, life, dialogue, AI
 ├── render/           # cairo pet/brain/cookie renderers
 ├── platform/         # Linux overlay, GTK windows, tray, desktop senses
 ├── world/            # odour field and treats/toys

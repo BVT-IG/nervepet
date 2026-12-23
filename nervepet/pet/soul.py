@@ -536,7 +536,6 @@ class PetSoul:
             self.happy = 1.0
 
     def pet(self) -> None:
-        self.life.on_pet()
         now = time.monotonic()
         # A burst of rapid clicks should feel good, but not be an infinite bond
         # farm: at most ~6 counted pats per second.
@@ -545,6 +544,7 @@ class PetSoul:
             self.particles.hearts(count=2)
             return
         self._pet_gate = now + 0.16
+        self.life.on_pet()
         self.petted = 1.0
         self.happy = max(self.happy, 0.9)
         self._note("was petted")

@@ -1,0 +1,52 @@
+# Changelog
+
+## 1.3.0 — 2026-12-23
+
+### Digital life
+
+- Add an explainable needs / affect / personality model in
+  `nervepet/pet/life.py`.
+- Persist the primary pet's `life_state` in the existing atomic profile JSON.
+- Record salient episodes with context, outcome, importance, and state
+  snapshots in episodic memories.
+- Add bounded, gradual personality learning and per-event memory cooldowns.
+- Show needs and the dominant motivation in the Journal.
+- Add optional inner-life and stored-memory context to local dialogue.
+- Add low-risk autonomous play after sustained inactivity, using a stationary
+  non-edible bubble as an environmental affordance. The real DNa/DNp09 pathway
+  still drives steering and walking.
+
+### Fixes and integration
+
+- Respect the petting throttle before updating digital-life state; rapid
+  clicking can no longer farm needs/affect.
+- Clear autonomous bubbles when the user returns or starts carry/play; do not
+  silently convert them into the cursor-following play mode.
+- Document the scope of legacy `Profile.mood` versus `life_state.emotions`,
+  primary-pet persistence, and the current meaning of `explore`.
+- Update the bilingual README, contribution guide, design, and entropy docs.
+
+### Performance
+
+- Fuse sugar concentration/contact/attractant sensing into one stable pass
+  while preserving the original formulas.
+- Compact particle and sugar-drop lists in place, preserving identity/order.
+- Hoist the invariant LIF firing-rate coefficient out of the hot loop.
+
+## 1.2.2
+
+- Merge custom character dialogue lines into the global 203-line fixed pool
+  instead of replacing it; all shared lines remain reachable.
+- Add the single model-bundled Linux package and bilingual project
+  documentation.
+
+## 1.2.1
+
+- Add flat per-character exclusive dialogue lines.
+- Keep randomize/reset from clearing them.
+
+## 1.2.0
+
+- Remove ONNX and model import; bundle fixed LoafLM-10M and BeeLLM-Somnia 13M.
+- Reduce built-ins to 咕咕 and 初代小飞; add modular part-based characters and
+  automatic migration of older custom characters.

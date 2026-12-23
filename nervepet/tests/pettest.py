@@ -224,6 +224,24 @@ def run() -> int:
 
     check("pet / feed / play reactions update the soul", check_soul_reactions)
 
+    def check_pet_throttle_life():
+        p = Profile.create("capybara")
+        soul = PetSoul(p)
+        before = (p.pettings, soul.life.needs["social"],
+                  soul.life.emotions["valence"], soul.life.learning_counts["pet"])
+        for _ in range(30):
+            soul.pet()
+        after = (p.pettings, soul.life.needs["social"],
+                 soul.life.emotions["valence"], soul.life.learning_counts["pet"])
+        ok = (after[0] == 1 and abs(after[1] - (before[1] - 0.22)) < 1e-9
+              and abs(after[2] - (before[2] + 0.13)) < 1e-9
+              and after[3] == 1)
+        return ok, (f"pettings={after[0]}, social={after[1]:.2f}, "
+                    f"valence={after[2]:.2f}, learned={after[3]}")
+
+    check("rapid petting cannot bypass the life-state throttle",
+          check_pet_throttle_life)
+
     def check_companion_soul():
         soul = PetSoul(profile=None, skin="capybara")
         fly = Fly(0.0, 0.0)

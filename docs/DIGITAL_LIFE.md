@@ -12,62 +12,106 @@ emotions defined here.
 - **Affect:** valence, arousal, stress, curiosity, attachment, confidence, and
   frustration. Values have inertia and remain bounded to [0, 1].
 - **Personality:** curiosity, sociability, caution, activity, persistence, and
-  playfulness. These are persisted per pet so future development can adapt
-  them from experiences.
+  playfulness. Small, clamped changes follow real interactions. These values
+  persist for the **primary persistent pet**; extra temporary pets use
+  transient models because they are not separately persisted.
 - **Motivation scores:** eat, rest, explore, social, play, seek comfort, and
   observe. The highest score and a short human-readable reason are exposed.
-- **Persistence:** state is stored in the existing atomic profile JSON under
-  `life_state`; older profile files are migrated by defaults without losing
-  existing memories, bond, achievements, or statistics.
+- **Persistence:** the primary pet's state is stored in the existing atomic
+  profile JSON under `life_state`; older profile files are migrated by defaults
+  without losing existing memories, bond, achievements, or statistics.
+- **Episodic memory:** salient events record context, outcome, importance, and
+  snapshots of needs, emotions, and personality, with per-event cooldowns.
+- **Gradual learning:** observed pet/feed/play/startle events contribute tiny,
+  clamped personality changes. Sleep and wake are recorded as episodes without
+  being treated as learning events.
 - **Observability:** the existing Journal "此刻" panel displays the current
-  needs summary and the dominant motivation.
-- **Dialogue grounding:** optional local dialogue receives a small chance of
-  being prompted with the current inner-state summary.
+  needs summary and dominant motivation.
+- **Dialogue grounding:** optional local dialogue may be prompted with the
+  current inner-state summary or the latest stored episode. These are context
+  only; the model still cannot write to the simulation.
 
 ## Causal inputs
 
 The model advances from elapsed time, the observed `Fly` body state, satiety,
-desktop idle duration, typing-activity level, and explicit pet/feed/play/
-startle events. It does not read key contents, capture screenshots, or send
-telemetry.
+desktop idle duration, typing-activity level, carrying state, and explicit
+pet/feed/play/startle events. It does not read key contents, capture
+screenshots, or send telemetry.
 
 ## Scientific and architectural boundary
 
 The FlyWire LIF simulation and `Fly` state machine remain unchanged and
 authoritative for walking, grooming, feeding, sleep, flight, and escape.
-This layer only models companion needs, affect, motivation, and explainability.
-It does not fabricate neural spikes, choose a body state, or claim biological
-equivalence. In particular, a motivation score such as `explore` is currently
-an internal tendency/observable recommendation, not a new locomotion command.
+This layer only models companion needs, affect, motivation, memory, and
+explainability. It does not fabricate neural spikes, choose a body state, or
+claim biological equivalence.
+
+A motivation score such as `explore` is currently an internal tendency and an
+observable recommendation, not a new locomotion command. The autonomous
+activity described below creates an environmental affordance; it never assigns
+`Fly.state`, changes heading, or injects a fake neural signal.
+
+The older `Profile.mood` remains a coarse display/chatter value used by the
+original companionship layer. `life_state.emotions` is the richer modelled
+affect. They are deliberately separate; future work may unify them, but the
+current code does not treat one as a synonym for the other.
+
+## Autonomous play / exploration
+
+After sustained user inactivity, a high boredom or curiosity drive may place a
+stationary, non-edible play bubble in the scene. The bubble is an environmental
+affordance, not a scripted movement command: its odour is transduced by the
+existing `SugarField` into steering inputs, and the existing FlyWire connectome
+remains responsible for steering and locomotion.
+
+Autonomous play is gated by safety and energy needs and rate-limited. When the
+user returns to the desktop—or starts carrying the pet—the autonomous bubble is
+cleared; it is not silently converted into the user-controlled play bubble.
+Starting user play also clears any remaining autonomous bubble first. The
+user-controlled cursor-following play mode remains unchanged.
+
+`explore` currently uses the same curious-play affordance at a different
+distance/cooldown; it is not terrain exploration. This is a bounded behavioral
+experiment, not evidence of consciousness or unprompted goal formation. It
+provides a measurable loop: internal need → selected affordance → sensory field
+→ connectome response → observed outcome → episodic memory and gradual
+learning.
+
+## Runtime work
+
+The feature branch also includes independent runtime work:
+
+- fused sugar concentration/contact/attractant sensing, preserving the original
+  formulas and accumulation order;
+- in-place particle and sugar-drop compaction, preserving list identity and
+  item order;
+- hoisting the invariant LIF firing-rate coefficient out of the per-millisecond
+  loop.
+
+These changes have regression checks for sensing equivalence and storage reuse.
+They are not needed for the conceptual digital-life model, but keep the extra
+per-frame bookkeeping inexpensive.
+
+## Validation
+
+`--pettest` covers 30 headless checks, including the digital-life model and the
+petting-throttle/life-state regression. CI runs `--simtest`,
+`--behaviortest`, `--pettest`, and a wheel build. The integration smoke test for
+autonomous play creation/cleanup is exercised under Xvfb.
 
 ## Next increments
 
-1. Connect motivation recommendations to safe, existing world affordances
-   (food/toys/terrain) without bypassing the connectome's motor pathway.
-2. Add event-based episodic memories with context, outcome, and importance.
-3. Learn personality changes slowly from repeated outcomes, with deterministic
-   replay tests and per-feature clamps.
-4. Expand the Journal into a Life Observatory with recent events and
+1. Add long-running seeded simulations for needs stability, autonomy cadence,
+   bounded state, persistence, and distinct personality trajectories.
+2. Persist additional pets independently once the multi-pet profile model
+   exists; today only the primary pet's life state is durable.
+3. Decide whether to unify the legacy `Profile.mood` with
+   `life_state.emotions`, and expose both clearly in the Journal if not.
+4. Connect more motivations to safe, existing world affordances without
+   bypassing the connectome's motor pathway.
+5. Expand the Journal into a Life Observatory with recent episodes and
    motivation history.
-5. Add long-running seeded simulations to check needs stability, bounded
-   state, persistence, and distinct personalities.
+6. Give `explore` a real, bounded environmental affordance distinct from play.
 
 The goal is not constant performance. Quiet observation and rest are valid
 states; the pet should have an internal life without being forced to chatter.
-
-
-## Phase 3 — Motivation-driven autonomous exploration
-
-The companion can now select a low-risk play/explore intention from its current
-needs and personality. After sustained user inactivity, a high boredom or
-curiosity drive may place a stationary, non-edible play bubble in the scene.
-The bubble is an environmental affordance, not a scripted movement command:
-its odour is transduced by the existing SugarField into steering inputs, and
-the existing FlyWire connectome remains responsible for steering and locomotion.
-Autonomous play is gated by safety and energy needs and is rate-limited. The
-user-controlled cursor-following play mode remains unchanged.
-
-This is a bounded behavioral experiment, not evidence of consciousness or
-unprompted goal formation. It provides a measurable loop: internal need ->
-selected affordance -> sensory field -> connectome response -> observed outcome
--> episodic memory and gradual learning.

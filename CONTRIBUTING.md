@@ -23,7 +23,7 @@ For headless work no display is required:
 ```sh
 ./run.sh --simtest          # 6 circuit invariants
 ./run.sh --behaviortest     # 21 simulation-to-body checks
-./run.sh --pettest          # 26 headless pet checks
+./run.sh --pettest          # 30 headless pet checks
 python3 tools/entropy_report.py
 python3 tools/bench_runtime.py
 ```
@@ -44,7 +44,7 @@ Win32/Qt window, tray, and input backend; PyInstaller alone is not enough. See
 |---|---|---|
 | Connectome | `nervepet/simcore/` | FlyWire data, 1 kHz LIF, signal builder |
 | Body | `nervepet/body/` | Fly state machine and gait |
-| Companionship | `nervepet/pet/` | skins, parts, characters, profile, soul, AI |
+| Companionship | `nervepet/pet/` | skins, parts, characters, profile, soul, digital life, AI |
 | Presentation | `nervepet/render/` | cairo pet, brain, cookie, and text rendering |
 | Platform | `nervepet/platform/` | X11/GTK overlay, tray, windows, desktop senses |
 | Wiring | `nervepet/app.py`, `nervepet/cli.py` | runtime, controls, flags |
@@ -67,6 +67,12 @@ The pet layer is not in upstream. See
   rates in a bubble, but it never feeds a line back into the simulation.
   Custom character lines join the fixed-line pool; they must not replace the
   shared 203-line bank or change AI's role.
+- **Digital life is modelled above the connectome.** `pet/life.py` may propose
+  a low-risk environmental affordance, but it may not set `Fly.state`, fake a
+  giant-fibre spike, or bypass the DNa/DNp09 pathway. The primary pet's
+  `life_state` persists in its profile; additional temporary pets use
+  transient models. Fast repeated petting must respect the same throttle as
+  bond/statistics.
 - **Keep the taste boundary honest.** The 668-neuron circuit has no gustatory
   pathway. Cookie approach uses real DNa/DNp09; contact/feeding and play
   rewards are modelled. Document any change to that split.

@@ -228,7 +228,7 @@ class LifeModel:
         )
 
         self._score_motivations()
-    
+
     def _score_motivations(self) -> None:
         n = self.needs
         p = self.personality

@@ -758,6 +758,10 @@ class NervePet:
         if self.playing:
             self._stop_play()
             return
+        # An autonomous bubble is not a user-controlled toy.  Do not silently
+        # turn it into the cursor-following one when the user starts playing.
+        if self._toy_autonomous:
+            self._remove_autonomous_toy()
         self.playing = True
         self.toy_cd = 0.0
         self._wake()
@@ -771,6 +775,7 @@ class NervePet:
             return
         self.playing = False
         self.toy_drop = None
+        self._toy_autonomous = False
         self.sugar.drops = [d for d in self.sugar.drops if getattr(d, "kind", "treat") != "toy"]
         self._sync_sugar_views()
         try:
@@ -832,6 +837,17 @@ class NervePet:
         if not by_pet:
             self.soul.particles.ring()
 
+    def _remove_autonomous_toy(self) -> None:
+        """Clear a self-directed bubble without counting it as a pet play."""
+        if not self._toy_autonomous:
+            return
+        drop = self.toy_drop
+        self.toy_drop = None
+        self._toy_autonomous = False
+        if drop is not None and drop in self.sugar.drops:
+            self.sugar.drops.remove(drop)
+        self._sync_sugar_views()
+
     def _play_tick(self, dt: float, mouse) -> None:
         if not self.views:
             return
@@ -840,6 +856,19 @@ class NervePet:
             # Self-directed play is gated by sustained user inactivity and the
             # pet's own needs. It creates an affordance, never a forced action.
             soul = self.views[0].soul
+            if self._toy_autonomous:
+                # If the user came back (or a carry began), the autonomous
+                # bubble is no longer appropriate.  Do not leave a stale bubble
+                # that later hijacks the user-controlled play mode.
+                if (self.idle_seconds < 45.0 or self._drag_view is not None
+                        or soul is None):
+                    self._remove_autonomous_toy()
+                    return
+                if self.toy_drop is not None and math.hypot(
+                        main.pos_x - self.toy_drop.x,
+                        main.pos_y - self.toy_drop.y) < 27.0:
+                    self._pop_toy(by_pet=True)
+                return
             if (self.idle_seconds < 45.0 or self._drag_view is not None
                     or soul is None):
                 return
@@ -849,11 +878,6 @@ class NervePet:
                 if intent in ("play", "explore") and self._autonomous_toy_cd <= 0.0:
                     self._spawn_toy(autonomous=True)
                     self._autonomous_toy_cd = 30.0 if intent == "play" else 45.0
-                return
-            if self._toy_autonomous:
-                if math.hypot(main.pos_x - self.toy_drop.x,
-                              main.pos_y - self.toy_drop.y) < 27.0:
-                    self._pop_toy(by_pet=True)
                 return
             return
         if self.toy_drop is None:
