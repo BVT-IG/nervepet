@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from .characters import character_exists
+from .life import default_snapshot
 from .skins import DEFAULT_SKIN, MAIN_SKINS, get_skin
 
 # (bond threshold, title).  Thresholds are deliberately gentle early and slower
@@ -101,6 +102,8 @@ class Profile:
     seen_skins: list[str] = field(default_factory=list)
     days: dict[str, dict] = field(default_factory=dict)
     active_day: str = field(default_factory=lambda: datetime.now().strftime("%Y-%m-%d"))
+    # Versioned interaction-layer needs, affect and personality state.
+    life_state: dict = field(default_factory=default_snapshot)
 
     # ------------------------------------------------------------ lifecycle
 
@@ -129,7 +132,7 @@ class Profile:
 
     def to_dict(self) -> dict:
         return {
-            "version": 1,
+            "version": 2,
             "name": self.name,
             "skin": self.skin,
             "created": self.created,
@@ -149,6 +152,7 @@ class Profile:
             "seen_skins": list(self.seen_skins),
             "days": self.days,
             "active_day": self.active_day,
+            "life_state": self.life_state,
         }
 
     @classmethod
@@ -174,6 +178,7 @@ class Profile:
             seen_skins=list(raw.get("seen_skins", [])),
             days=dict(raw.get("days", {})),
             active_day=str(raw.get("active_day") or defaults.active_day),
+            life_state=raw.get("life_state") if isinstance(raw.get("life_state"), dict) else default_snapshot(),
         )
         p.clamp()
         return p
