@@ -143,7 +143,7 @@ FlyWire v783 的 23,210 个胞体位置；交互回路使用其中 668 个神经
   与全局 200 多条台词一起等概率抽取，不会让共享台词失效。
 - 发布包固定内置 LoafLM-10M（默认，`other` 许可，项目所有者已确认使用）和
   BeeLLM-Somnia 13M（Apache-2.0），由 llama.cpp 在 `127.0.0.1` 运行。
-- 优先保持 10M/13M 的极小模型，不为追求答题能力换成数百 MB 的通用模型；通过短提示词、高熵采样和当前人格/情绪来塑造声音。
+- 优先保持 10M/13M 的极小模型，不为追求答题能力换成数百 MB 的通用模型；通过短提示词、受控随机采样和当前人格/情绪来塑造文字表达；不生成或播放音频。
 - AI 不会写入模拟，不驱动腿或翅膀，也不触发 GF；没有任何遥测。
 
 模型卡、采样、许可与隐私细节见 [docs/AI_DIALOGUE.md](docs/AI_DIALOGUE.md)。
@@ -195,7 +195,7 @@ FlyWire v783 的 23,210 个胞体位置；交互回路使用其中 668 个神经
 ```sh
 ./run.sh --simtest          # 6 项回路不变量
 ./run.sh --behaviortest     # 21 项模拟到身体的检查
-./run.sh --pettest          # 30 项无头宠物检查
+./run.sh --pettest          # 36 项无头宠物检查
 python3 tools/entropy_report.py
 python3 tools/bench_runtime.py
 ```
