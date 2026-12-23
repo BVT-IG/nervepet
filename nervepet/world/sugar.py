@@ -90,9 +90,17 @@ class SugarField:
         return len(self.drops)
 
     def tick(self, dt: float) -> None:
-        for d in self.drops:
-            d.age += dt
-        self.drops = [d for d in self.drops if not d.spent]
+        # Stable in-place compaction avoids allocating a new list every frame.
+        drops = self.drops
+        write = 0
+        for read, drop in enumerate(drops):
+            drop.age += dt
+            if drop.spent:
+                continue
+            if write != read:
+                drops[write] = drop
+            write += 1
+        del drops[write:]
 
     # -------------------------------------------------------------- sensing
 
@@ -178,13 +186,38 @@ def sense(field: SugarField, x: float, y: float, heading: float,
     A sated fly is not interested: everything scales with ``1 - satiety``.
     """
     out = SugarSense()
-    if not field.drops:
+    drops = field.drops
+    if not drops:
         return out
-    out.smell = field.concentration_at(x, y)
-    out.contact = field.contact(x, y)
-    vx, vy, mag = field.attractant_vector(x, y)
+
+    # Fuse concentration, contact and vector accumulation into one pass.
+    # Keep the same per-drop formulas and iteration order as the three public
+    # SugarField queries, while avoiding two extra list traversals per frame.
+    denom = 2.0 * PLUME_SIGMA * PLUME_SIGMA
+    total = 0.0
+    vx = vy = 0.0
+    best = None
+    best_d = CONTACT_RADIUS
+    for drop in drops:
+        dx = drop.x - x
+        dy = drop.y - y
+        total += drop.amount * math.exp(-(dx * dx + dy * dy) / denom)
+
+        dist = math.hypot(dx, dy)
+        if drop.edible and dist <= max(best_d, drop.radius):
+            if best is None or dist < best_d:
+                best, best_d = drop, dist
+
+        if dist >= 1e-3:
+            weight = drop.amount * math.exp(-(dist * dist) / denom)
+            vx += dx / dist * weight
+            vy += dy / dist * weight
+
+    out.smell = min(1.0, total)
+    out.contact = best
+    mag = math.hypot(vx, vy)
     hunger = max(0.0, 1.0 - satiety)
-    if mag <= 0.0 or hunger <= 0.0:
+    if mag < 1e-6 or hunger <= 0.0:
         return out
     bearing = _angle_diff(heading, math.atan2(vy, vx))
     t = bearing / math.pi  # -1 (hard right) .. +1 (hard left)
