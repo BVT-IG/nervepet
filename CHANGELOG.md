@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Record successful autonomous exploration as a spatial episodic memory, including the reached desktop coordinates.
+- Learn a small curiosity/persistence update from exploration and allow later dialogue to retrieve the actual discovery.
+- Add a regression check for spatial discovery persistence.
+
+## Unreleased
+
 - Close the autonomous play loop: intentions now have bounded lifetimes, successful catches are rewarded, and missed attempts gently update boredom, frustration and playfulness.
 - User return/carry interruption cancels autonomous play without penalizing the pet.
 - Add a regression check for learning from missed autonomous play.
