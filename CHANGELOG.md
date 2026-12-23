@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Add personality-driven idle micro-animation: curiosity/caution/stress affect subtle tilt, playfulness affects tiny idle bounce, and breathing is visible while awake and asleep.
+- Add headless coverage that checks personality changes alter the idle pose.
+
+## Unreleased
+
 - Record successful autonomous exploration as a spatial episodic memory, including the reached desktop coordinates.
 - Learn a small curiosity/persistence update from exploration and allow later dialogue to retrieve the actual discovery.
 - Add a regression check for spatial discovery persistence.

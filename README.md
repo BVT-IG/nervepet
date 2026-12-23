@@ -34,8 +34,9 @@ connecting a real connectome simulation to an interactive application.
   BeeLLM-Somnia 13M, run through a bundled `llama-server`. There is no model
   import, no ONNX, no telemetry, no account, and no runtime network access.
 - **A body worth looking at.** Built-in characters 咕咕 and 初代小飞 are drawn
-  procedurally with cairo. Custom characters combine body, head, eyes, four
-  legs, tail, wings, pattern, and accessory parts.
+  procedurally with cairo. Blinks, breathing, and subtle idle posture now reflect
+  the pet's learned curiosity, caution, playfulness, and stress. Custom characters
+  combine body, head, eyes, four legs, tail, wings, pattern, and accessory parts.
 - **Companionship that accumulates.** Petting, treats, and play raise mood and
   bond, unlock achievements, and write a local journal that is saved
   atomically.
@@ -101,7 +102,7 @@ Useful flags:
 ./run.sh --brain           # open the brain window at startup
 ./run.sh --skin fly        # start with 初代小飞
 ./run.sh --skin capybara   # start with 咕咕
-./run.sh --pettest         # headless companion checks (34)
+./run.sh --pettest         # headless companion checks (35)
 ```
 
 ## How it works
@@ -217,7 +218,7 @@ characters go to a bounded recovery station (12 items / 8 MB). See
 ```sh
 ./run.sh --simtest          # 6 circuit invariants
 ./run.sh --behaviortest     # 21 simulation-to-body checks
-./run.sh --pettest          # 34 headless pet checks
+./run.sh --pettest          # 35 headless pet checks
 python3 tools/entropy_report.py
 python3 tools/bench_runtime.py
 ```

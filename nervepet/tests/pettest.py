@@ -452,6 +452,26 @@ def run() -> int:
 
     check("state changes visibly animate every skin", check_states_render)
 
+    def check_personality_microanimation():
+        fly = Fly(0.0, 0.0)
+        fly.state = State.IDLE
+        fly.speed = 0.0
+        fly.time = 2.4
+        soul = PetSoul(profile=None, skin="capybara")
+        calm = Pose(fly, soul)
+        soul.life.personality["curiosity"] = 0.95
+        soul.life.personality["playfulness"] = 0.95
+        lively = Pose(fly, soul)
+        return (abs(lively.tilt - calm.tilt) > 0.005
+                and lively.bounce < calm.bounce
+                and abs(lively.breath) <= 1.0), (
+                    f"tilt={calm.tilt:.4f}->{lively.tilt:.4f} "
+                    f"bounce={calm.bounce:.3f}->{lively.bounce:.3f}"
+                )
+
+    check("idle micro-animation reflects the pet's learned personality",
+          check_personality_microanimation)
+
     def check_bubble_above():
         arr0, _ = render_skin("capybara", bubble=False)
         arr1, _ = render_skin("capybara", bubble=True)

@@ -233,11 +233,28 @@ class Pose:
         self.startle = float(soul.startled) if soul is not None else 0.0
         self.blink = self._blink(soul)
         self.eye_mode = self._eye_mode()
-        self.breath = math.sin(self.t * 2.1)
+        life = getattr(soul, "life", None) if soul is not None else None
+        traits = getattr(life, "personality", {}) if life is not None else {}
+        emotions = getattr(life, "emotions", {}) if life is not None else {}
+        self.curiosity_trait = max(0.0, min(1.0, float(traits.get("curiosity", 0.5))))
+        self.playfulness_trait = max(0.0, min(1.0, float(traits.get("playfulness", 0.5))))
+        self.caution_trait = max(0.0, min(1.0, float(traits.get("caution", 0.5))))
+        self.stress = max(0.0, min(1.0, float(emotions.get("stress", 0.0))))
+        self.breath = math.sin(self.t * (1.45 if self.sleeping else 2.1))
         self.step = math.sin(self.phase * 2 * math.pi)
         self.bounce = self._bounce()
         self.lift = self._lift()
         self.tilt = self._tilt()
+        # Idle body language is a visual expression of the learned individual,
+        # not a scripted action and never a replacement for neural movement.
+        if not (self.walking or self.flying or self.grooming or self.feeding
+                or self.carried or self.startled):
+            self.tilt += math.sin(self.t * 0.82) * (self.curiosity_trait - 0.5) * 0.065
+            self.tilt += (self.caution_trait - 0.5) * 0.018
+            self.tilt += (self.stress - 0.25) * 0.012
+            self.bounce -= abs(math.sin(self.t * 2.35)) * max(
+                0.0, self.playfulness_trait - 0.55
+            ) * 0.9
         self.flip = math.cos(self.heading) < 0
         self.mouth_open = self._mouth_open()
         self.legs = [
@@ -388,14 +405,16 @@ class PetRenderer:
         scale = 1.0 + 0.12 * pose.alt
         if pose.sleeping:
             cr.translate(0, 5)
-            cr.scale(1.04, 0.93)
+            cr.scale(1.04 - pose.breath * 0.003, 0.93 + pose.breath * 0.009)
         elif pose.drop > 0:
             k = min(1.0, pose.drop / 0.5)
             cr.scale(1.0 + 0.06 * k, 1.0 - 0.09 * k)
         elif pose.carried:
-            cr.scale(0.97, 1.04)
+            cr.scale(0.97, 1.04 + pose.breath * 0.002)
         else:
-            cr.scale(scale, scale)
+            # Sub-pixel-scale breathing keeps the idle creature from looking frozen.
+            cr.scale(scale * (1.0 - pose.breath * 0.0015),
+                     scale * (1.0 + pose.breath * 0.0025))
         if pose.tilt:
             cr.rotate(pose.tilt)
 
