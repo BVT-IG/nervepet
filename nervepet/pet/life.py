@@ -253,21 +253,20 @@ class LifeModel:
         }
         self.last_reason = labels[self.last_motivation]
 
-    def autonomous_intent(self) -> str | None:
-        """Choose a low-risk self-directed activity from current needs.
+    def autonomous_plan(self, *, idle_seconds: float = 45.0,
+                        body_state: object = "idle", carried: bool = False,
+                        target_available: bool = True):
+        """Return an explainable, gated intention; never a motor command."""
+        from .motivation import MotivationPlanner
+        return MotivationPlanner().choose(
+            self, idle_seconds=idle_seconds, body_state=body_state,
+            carried=carried, target_available=target_available,
+        )
 
-        This selects an environmental affordance only; it never sets body state
-        or movement. The existing sensory field and connectome remain in charge.
-        """
-        self._score_motivations()
-        n = self.needs
-        if n["safety"] >= 0.72 or n["energy"] >= 0.88:
-            return None
-        if n["boredom"] >= 0.62 and self.motivations.get("play", 0.0) >= 0.34:
-            return "play"
-        if n["curiosity"] >= 0.78 and n["boredom"] >= 0.48:
-            return "explore"
-        return None
+    def autonomous_intent(self) -> str | None:
+        """Compatibility wrapper for the runtime's existing affordance API."""
+        plan = self.autonomous_plan(idle_seconds=45.0)
+        return plan.action if plan is not None else None
 
     def summary(self) -> str:
         n = self.needs
