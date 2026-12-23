@@ -236,6 +236,55 @@ def run() -> int:
 
     check("needs, affect and personality state evolve and round-trip", check_life_model)
 
+    def check_long_run_life_stability():
+        def simulate():
+            life = LifeModel()
+            states = (State.IDLE, State.WALKING, State.SLEEPING, State.FEEDING)
+            for second in range(6 * 60 * 60):
+                state = states[(second // 900) % len(states)]
+                if second % 1800 == 0:
+                    life.on_pet()
+                if second % 3600 == 0:
+                    life.on_feed()
+                if second % 2400 == 0:
+                    life.observe_event("play")
+                if second % 5400 == 0:
+                    life.on_startle()
+                typing = 0.8 if second % 600 < 45 else 0.0
+                carried = second % 3600 < 90
+                life.update(
+                    1.0, state,
+                    idle_seconds=1200.0 if state == State.IDLE else 0.0,
+                    typing_level=typing,
+                    satiety=0.85 if state == State.FEEDING else 0.0,
+                    carried=carried,
+                )
+            return life
+
+        first, replay = simulate(), simulate()
+        groups = (first.needs, first.emotions, first.personality)
+        bounded = all(math.isfinite(v) and 0.0 <= v <= 1.0
+                      for group in groups for v in group.values())
+        deterministic = first.snapshot() == replay.snapshot()
+        restored = LifeModel(first.snapshot()).snapshot() == first.snapshot()
+
+        curious, reserved = LifeModel(), LifeModel()
+        curious.personality.update(curiosity=0.9, playfulness=0.2)
+        reserved.personality.update(curiosity=0.2, playfulness=0.9)
+        for life in (curious, reserved):
+            life.needs.update(curiosity=0.85, boredom=0.8)
+            life._score_motivations()
+        distinct = (curious.motivations["explore"] > reserved.motivations["explore"]
+                    and reserved.motivations["play"] > curious.motivations["play"])
+        ok = bounded and deterministic and restored and distinct
+        return ok, (
+            f"6h bounded={bounded} replay={deterministic} restore={restored} "
+            f"personality_separation={distinct}"
+        )
+
+    check("six-hour life simulation stays bounded, reproducible and personality-distinct",
+          check_long_run_life_stability)
+
     def check_life_persistence():
         with tempfile.TemporaryDirectory() as d:
             store = ProfileStore(os.path.join(d, "profile.json"))
