@@ -54,3 +54,20 @@ an internal tendency/observable recommendation, not a new locomotion command.
 
 The goal is not constant performance. Quiet observation and rest are valid
 states; the pet should have an internal life without being forced to chatter.
+
+
+## Phase 3 — Motivation-driven autonomous exploration
+
+The companion can now select a low-risk play/explore intention from its current
+needs and personality. After sustained user inactivity, a high boredom or
+curiosity drive may place a stationary, non-edible play bubble in the scene.
+The bubble is an environmental affordance, not a scripted movement command:
+its odour is transduced by the existing SugarField into steering inputs, and
+the existing FlyWire connectome remains responsible for steering and locomotion.
+Autonomous play is gated by safety and energy needs and is rate-limited. The
+user-controlled cursor-following play mode remains unchanged.
+
+This is a bounded behavioral experiment, not evidence of consciousness or
+unprompted goal formation. It provides a measurable loop: internal need ->
+selected affordance -> sensory field -> connectome response -> observed outcome
+-> episodic memory and gradual learning.
