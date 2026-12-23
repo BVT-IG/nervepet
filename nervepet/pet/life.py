@@ -75,7 +75,7 @@ class LifeModel:
         self.last_reason = str(raw.get("last_reason") or defaults["last_reason"])[:180]
         counts = raw.get("learning_counts", {})
         self.learning_counts = {}
-        for key in ("pet", "feed", "play", "startle", "sleep", "wake"):
+        for key in ("pet", "feed", "play", "explore", "startle", "sleep", "wake"):
             try:
                 count = int(counts.get(key, 0)) if isinstance(counts, dict) else 0
             except (TypeError, ValueError, OverflowError):
@@ -107,6 +107,7 @@ class LifeModel:
             "pet": {"sociability": 0.0020},
             "feed": {"persistence": 0.0008},
             "play": {"playfulness": 0.0018, "curiosity": 0.0008},
+            "explore": {"curiosity": 0.0012, "persistence": 0.0005},
             "startle": {"caution": -0.0015},
         }.get(event, {})
         sign = -1.0 if outcome == "negative" else 1.0
@@ -144,6 +145,12 @@ class LifeModel:
         self.needs["boredom"] = max(0.0, self.needs["boredom"] - 0.42)
         self.needs["curiosity"] = min(1.0, self.needs["curiosity"] + 0.08)
         self._event(valence=0.17, arousal=0.13, confidence=0.04)
+
+    def on_explore(self) -> None:
+        """A new location was reached and added to the pet's local experience."""
+        self.needs["curiosity"] = max(0.0, self.needs["curiosity"] - 0.16)
+        self.needs["boredom"] = max(0.0, self.needs["boredom"] - 0.10)
+        self._event(valence=0.07, arousal=0.05, confidence=0.03)
 
     def on_play_missed(self) -> None:
         """A self-started play attempt that ended without reaching its target."""
