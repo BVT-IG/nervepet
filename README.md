@@ -30,9 +30,10 @@ connecting a real connectome simulation to an interactive application.
 - **Observable science.** The brain window shows 23,210 reconstructed soma
   positions. Clicking a region injects current into the nearest circuit
   neurons; clicking GF makes the pet escape through the real pathway.
-- **Local, private AI.** Two tiny fixed models, LoafLM-10M and
-  BeeLLM-Somnia 13M, run through a bundled `llama-server`. There is no model
-  import, no ONNX, no telemetry, no account, and no runtime network access.
+- **Local, private AI.** Two tiny fixed text models, LoafLM-10M and
+  BeeLLM-Somnia 13M, run through a bundled `llama-server`. Output is text-only:
+  no audio generation, speech synthesis, or playback. There is no model import,
+  no ONNX, no telemetry, no account, and no runtime network access.
 - **A body worth looking at.** Built-in characters 咕咕 and 初代小飞 are drawn
   procedurally with cairo. Blinks, breathing, and subtle idle posture now reflect
   the pet's learned curiosity, caution, playfulness, and stress. Custom characters
@@ -45,7 +46,7 @@ connecting a real connectome simulation to an interactive application.
   state persists in its profile; a low-risk autonomous play affordance is
   available after sustained inactivity, while the 668-neuron circuit still owns
   movement.
-- **Reproducible checks.** Two upstream-derived simulation suites plus 30
+- **Reproducible checks.** Two upstream-derived simulation suites plus 36
   headless pet tests protect the neural/body parity and the interaction layer.
 
 ## Quick start
@@ -218,7 +219,7 @@ characters go to a bounded recovery station (12 items / 8 MB). See
 ```sh
 ./run.sh --simtest          # 6 circuit invariants
 ./run.sh --behaviortest     # 21 simulation-to-body checks
-./run.sh --pettest          # 35 headless pet checks
+./run.sh --pettest          # 36 headless pet checks
 python3 tools/entropy_report.py
 python3 tools/bench_runtime.py
 ```
