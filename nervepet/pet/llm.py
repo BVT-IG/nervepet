@@ -391,16 +391,16 @@ class LLMClient:
             return {
                 "model": "nervepet",
                 "messages": messages,
-                "max_tokens": 32,
-                "temperature": 0.9,
-                "top_k": 40,
-                "top_p": 0.95,
-                "min_p": 0.05,
-                "repeat_penalty": 1.2,
+                "max_tokens": 40,
+                # Expressive pet speech, not factual assistant output.
+                "temperature": 1.08,
+                "top_k": 50,
+                "top_p": 0.98,
+                "min_p": 0.02,
+                "repeat_penalty": 1.08,
                 "seed": random.randrange(2 ** 31),
-                # Stop at a sentence boundary; the tiny creature models
-                # love run-on lines.
-                "stop": ["\n", ".", "!", "?"],
+                # Keep the utterance but prevent it spilling into a second UI line.
+                "stop": ["\n"],
             }
         messages = [
             {"role": "system", "content": req.system},

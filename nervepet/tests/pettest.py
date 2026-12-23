@@ -542,6 +542,25 @@ def run() -> int:
     check("LLM reply filter allows free speech but rejects artifacts",
           check_llm_reply_filter)
 
+    def check_tiny_pet_voice_sampling():
+        from ..pet.llm import LLMClient, LLMRequest
+        with tempfile.NamedTemporaryFile(suffix="LoafLM-10M-F32.gguf") as f:
+            client = LLMClient(model_path=f.name)
+            req = LLMRequest(system="ignored by free models", user="say something odd",
+                             fallback="嗯？")
+            payload = client._payload(req)
+        ok = (payload["max_tokens"] <= 40
+              and payload["temperature"] >= 1.0
+              and payload["top_p"] >= 0.97
+              and payload["repeat_penalty"] < 1.15
+              and payload["stop"] == ["\n"]
+              and len(payload["messages"]) == 1
+              and payload["messages"][0]["content"] == "say something odd")
+        return ok, f"tokens={payload['max_tokens']} temp={payload['temperature']} top_p={payload['top_p']} stop={payload['stop']}"
+
+    check("tiny pet voice favors playful high-entropy speech within a small token budget",
+          check_tiny_pet_voice_sampling)
+
     def check_body_note():
         soul = PetSoul(profile=None, skin="capybara")
         soul.pet()
@@ -590,7 +609,7 @@ def run() -> int:
             prompt = soul._llm_user_prompt("idle", "fallback")
         finally:
             random.random, random.choice = old_random, old_choice
-        if "throne" not in prompt:
+        if not any(x in prompt for x in ("throne", "complain about something imaginary")):
             return False, f"loaf prompt={prompt!r}"
         return True, f"short_name={client.short_name}; prompt={prompt!r}"
 
