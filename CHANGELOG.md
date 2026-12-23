@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Split long procedural head and wing renderers into smaller helpers without changing drawing order or appearance; the engineering entropy score falls to 31.55 (87.6% below baseline), with no long functions.
+
+
 - Make autonomous exploration spatially novel: select the least-visited of four safe edge waypoints using the pet's saved exploration episodes; ordinary play keeps its nearby target.
 - Keep the same modeled odour-to-connectome path and add a deterministic waypoint-selection regression check.
 
