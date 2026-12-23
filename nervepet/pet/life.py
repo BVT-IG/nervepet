@@ -73,6 +73,10 @@ class LifeModel:
         self.personality = _bounded_map(raw.get("personality"), PERSONALITY_DEFAULTS)
         self.last_motivation = str(raw.get("last_motivation") or defaults["last_motivation"])
         self.last_reason = str(raw.get("last_reason") or defaults["last_reason"])[:180]
+        counts = raw.get("learning_counts", {})
+        self.learning_counts = {key: max(0, int(counts.get(key, 0))) for key in ("pet", "feed", "play", "startle") if isinstance(counts, dict)}
+        for key in ("pet", "feed", "play", "startle"):
+            self.learning_counts.setdefault(key, 0)
         self.motivations: dict[str, float] = {}
 
     @staticmethod
@@ -87,6 +91,29 @@ class LifeModel:
             "personality": dict(self.personality),
             "last_motivation": self.last_motivation,
             "last_reason": self.last_reason,
+            "learning_counts": dict(self.learning_counts),
+        }
+
+    def observe_event(self, event: str, outcome: str = "positive") -> dict:
+        """Apply a tiny, bounded personality update from a real interaction."""
+        event = event if event in self.learning_counts else "pet"
+        self.learning_counts[event] = min(1000000, self.learning_counts[event] + 1)
+        # Learning is deliberately slow: one event changes a trait by at most 0.002.
+        deltas = {
+            "pet": {"sociability": 0.0020},
+            "feed": {"persistence": 0.0008},
+            "play": {"playfulness": 0.0018, "curiosity": 0.0008},
+            "startle": {"caution": 0.0015},
+        }.get(event, {})
+        sign = -1.0 if outcome == "negative" else 1.0
+        for trait, amount in deltas.items():
+            self.personality[trait] = max(0.05, min(0.95, self.personality[trait] + sign * amount))
+        self._score_motivations()
+        return {
+            "event": event,
+            "outcome": outcome,
+            "count": self.learning_counts[event],
+            "personality": dict(self.personality),
         }
 
     def _event(self, *, valence=0.0, arousal=0.0, stress=0.0,
