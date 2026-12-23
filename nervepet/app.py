@@ -874,10 +874,15 @@ class NervePet:
                 return
             if self.toy_drop is None:
                 self._autonomous_toy_cd = max(0.0, self._autonomous_toy_cd - dt)
-                intent = soul.life.autonomous_intent()
-                if intent in ("play", "explore") and self._autonomous_toy_cd <= 0.0:
+                plan = soul.life.autonomous_plan(
+                    idle_seconds=self.idle_seconds,
+                    body_state=main.state,
+                    carried=self._drag_view is not None,
+                    target_available=self.toy_drop is None,
+                )
+                if plan is not None and plan.action in ("play", "explore") and self._autonomous_toy_cd <= 0.0:
                     self._spawn_toy(autonomous=True)
-                    self._autonomous_toy_cd = 30.0 if intent == "play" else 45.0
+                    self._autonomous_toy_cd = 30.0 if plan.action == "play" else 45.0
                 return
             return
         if self.toy_drop is None:
