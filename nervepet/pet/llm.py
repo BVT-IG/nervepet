@@ -400,7 +400,7 @@ class LLMClient:
                 "repeat_penalty": 1.08,
                 "seed": random.randrange(2 ** 31),
                 # Keep the utterance but prevent it spilling into a second UI line.
-                "stop": ["\\n"],
+                "stop": ["\n"],
             }
         messages = [
             {"role": "system", "content": req.system},
