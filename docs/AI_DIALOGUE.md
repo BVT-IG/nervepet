@@ -61,7 +61,7 @@ NervePet 现在只使用 **llama.cpp**，只支持两个固定的、随主包内
 
 ## 包与许可
 
-主包 `nervepet_1.3.0+models_amd64.deb` 包含两个 GGUF、`llama-server` 和许可证/声明：
+主包 `nervepet_1.4.0+models_amd64.deb` 包含两个 GGUF、`llama-server` 和许可证/声明：
 
 - LoafLM-10M：上游 `license: other`；完整包携带 `MODEL_NOTICE-LoafLM-10M.txt`。
 - BeeLLM-Somnia：Apache-2.0。

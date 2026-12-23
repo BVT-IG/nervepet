@@ -23,7 +23,7 @@ For headless work no display is required:
 ```sh
 ./run.sh --simtest          # 6 circuit invariants
 ./run.sh --behaviortest     # 21 simulation-to-body checks
-./run.sh --pettest          # 30 headless pet checks
+./run.sh --pettest          # 38 headless pet checks
 python3 tools/entropy_report.py
 python3 tools/bench_runtime.py
 ```
@@ -66,7 +66,7 @@ The pet layer is not in upstream. See
 - **Dialogue is context, not a neural signal.** `pet/soul.py` may quote live
   rates in a bubble, but it never feeds a line back into the simulation.
   Custom character lines join the fixed-line pool; they must not replace the
-  shared 203-line bank or change AI's role.
+  shared 207-line bank or change AI's role.
 - **Digital life is modelled above the connectome.** `pet/life.py` may propose
   a low-risk environmental affordance, but it may not set `Fly.state`, fake a
   giant-fibre spike, or bypass the DNa/DNp09 pathway. The primary pet's

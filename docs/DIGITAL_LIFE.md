@@ -132,8 +132,9 @@ outcome feedback + episodic memory
 
 - A successful autonomous play catch records a play event and reward.
 - A successful explore catch calls `PetSoul.explored(x, y)`, lowers curiosity
-  and boredom slightly, applies a small positive affect update, and records the
-  actual reached scene coordinate.
+  and boredom slightly, applies a small positive affect update, records the
+  actual reached scene coordinate, and uses the `curious` fixed-line group for
+  the discovery bubble.
 - A timed-out self-started bubble attempt (whether play or explore) currently
   uses the shared missed-play feedback: it gently increases boredom and
   frustration and slightly reduces confidence.
@@ -176,6 +177,19 @@ or semantic vector retrieval.
 
 See [AI dialogue](AI_DIALOGUE.md) for sampling, output filtering, fallback,
 local-only execution, and model licenses.
+
+## Visual expression
+
+Idle blinks, breathing, subtle tilt, and tiny playfulness bounce are visual
+body language derived from the modelled personality/affect. They are **not**
+driven by neural firing rates and are not a replacement for connectome-driven
+walking, grooming, feeding, sleep, flight, or escape. The neural-visual
+boundary remains: no continuous aura, pulse ring, eye-gaze modulation, or
+stride/wing modulation from neural readouts.
+
+If a future product decision requires no continuous body motion at all, this
+personality micro-animation is the isolated place to disable it; it does not
+touch the connectome or `Fly.state`.
 
 ## Scientific and privacy boundary
 

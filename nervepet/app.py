@@ -574,6 +574,9 @@ class NervePet:
     def clear_sugar(self) -> None:
         self.sugar.clear()
         self.toy_drop = None
+        self._toy_autonomous = False
+        self._autonomous_toy_action = "play"
+        self._autonomous_toy_age = 0.0
         self._sync_sugar_views()
 
     def _sync_sugar_views(self) -> None:

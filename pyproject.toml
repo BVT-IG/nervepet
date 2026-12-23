@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nervepet"
-version = "1.3.0"
+version = "1.4.0"
 description = "NervePet: a Linux desktop pet driven by a real 668-neuron FlyWire connectome, with fixed local tiny models and modular 2D characters"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -197,6 +197,7 @@ def run() -> int:
               and soul.life.needs["curiosity"] < before
               and meta.get("kind") == "explore"
               and meta.get("position") == "123,-45"
+              and soul.bubble_text in LINES["curious"]
               and "discovered a new desktop spot" in soul._recent_events)
         return ok, f"explore_count={soul.life.learning_counts.get('explore')} position={meta.get('position')} curiosity={before:.2f}->{soul.life.needs['curiosity']:.2f}"
 

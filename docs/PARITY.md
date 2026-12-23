@@ -147,7 +147,7 @@ upstream parity suites. It is deterministic, needs no display and no GTK:
 | effects | particle field spawns/ages/draws; CJK bubble text renders through Pillow |
 | world | a toy attracts via the odour field but is never edible; treats are edible |
 | artwork | all eight skins draw distinct art with an in-bounds hit ellipse; state changes animate every skin; speech bubble is above the pet; petting changes the face; renderer factory covers the wardrobe |
-| dialogue | 29 groups / 203 lines with the missing-you and neural-line groups; character-specific identity lines; sleeping dream-talk; LLM reply filter allows free speech but rejects prompt echoes, AI self-reference and repeated sentences; AI body note uses recent body events |
+| dialogue | 30 groups / 207 lines with the missing-you and neural-line groups; character-specific identity lines; sleeping dream-talk; LLM reply filter allows free speech but rejects prompt echoes, AI self-reference and repeated sentences; AI body note uses recent body events |
 | neural rendering | high neural rates add no continuous visual change; personality traits affect only bounded idle micro-animation; a giant-fibre startle draws the transient electric ring/arcs |
 
 What the suite deliberately does **not** cover: compositor stacking, XShape

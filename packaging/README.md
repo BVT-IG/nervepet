@@ -8,7 +8,7 @@
 
 Output:
 
-- `dist/nervepet_1.3.0+models_amd64.deb` — 单一主包，内含 LoafLM-10M、
+- `dist/nervepet_1.4.0+models_amd64.deb` — 单一主包，内含 LoafLM-10M、
   BeeLLM-Somnia 13M、`llama-server` 和程序本体；没有模型导入/ONNX。
 
 约 60 MB。包内模型位于 `/usr/share/nervepet/models/`，只读；软件不再扫描
