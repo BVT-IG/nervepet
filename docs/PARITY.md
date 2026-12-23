@@ -135,7 +135,7 @@ bit-identical to the faithful port.
 
 The digital-life suite verifies that motivation proposals are bounded and explainable, that idle/body-state/carry/target/safety gates are enforced, and that the legacy string-returning API remains compatible. These checks do not alter the upstream connectome or behaviour parity boundary.
 
-## Pet layer: `--pettest` — 35 headless checks
+## Pet layer: `--pettest` — 36 headless checks
 
 The pet layer is new, so it gets its own suite rather than changing the
 upstream parity suites. It is deterministic, needs no display and no GTK:
