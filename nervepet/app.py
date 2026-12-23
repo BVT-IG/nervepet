@@ -302,6 +302,8 @@ class NervePet:
         self.toy_cd = 0.0
         self._autonomous_toy_cd = 0.0
         self._toy_autonomous = False
+        self._autonomous_toy_age = 0.0
+        self._autonomous_toy_duration = 24.0
         self._drag_view: PetView | None = None
         self._suppress_tap_until = 0.0
         self._wake_timer = 0.0
@@ -815,6 +817,7 @@ class NervePet:
         self.sugar_views.append(SugarView(drop, self.monitor, on_click=self.remove_drop))
         self.toy_drop = drop
         self._toy_autonomous = autonomous
+        self._autonomous_toy_age = 0.0
         for view in self.views:
             view.overlay.raise_()
 
@@ -823,7 +826,9 @@ class NervePet:
         if drop is None:
             return
         self.toy_drop = None
+        was_autonomous = self._toy_autonomous
         self._toy_autonomous = False
+        self._autonomous_toy_age = 0.0
         self.toy_cd = 2.0
         if drop in self.sugar.drops:
             self.sugar.drops.remove(drop)
@@ -831,7 +836,8 @@ class NervePet:
         if self.views:
             soul = self.views[0].soul
             if soul is not None:
-                soul.pounced()
+                if not (was_autonomous and not by_pet):
+                    soul.pounced()
                 if not by_pet:
                     soul.show("pop", seconds=1.8, force=True)
         if not by_pet:
@@ -844,6 +850,7 @@ class NervePet:
         drop = self.toy_drop
         self.toy_drop = None
         self._toy_autonomous = False
+        self._autonomous_toy_age = 0.0
         if drop is not None and drop in self.sugar.drops:
             self.sugar.drops.remove(drop)
         self._sync_sugar_views()
@@ -864,6 +871,12 @@ class NervePet:
                         or soul is None):
                     self._remove_autonomous_toy()
                     return
+                self._autonomous_toy_age += max(0.0, min(float(dt), 1.0))
+                if self._autonomous_toy_age >= self._autonomous_toy_duration:
+                    self._remove_autonomous_toy()
+                    soul.autonomous_play_missed()
+                    self._autonomous_toy_cd = 20.0
+                    return
                 if self.toy_drop is not None and math.hypot(
                         main.pos_x - self.toy_drop.x,
                         main.pos_y - self.toy_drop.y) < 27.0:
@@ -882,6 +895,7 @@ class NervePet:
                 )
                 if plan is not None and plan.action in ("play", "explore") and self._autonomous_toy_cd <= 0.0:
                     self._spawn_toy(autonomous=True)
+                    self._autonomous_toy_duration = max(8.0, min(60.0, plan.duration_s))
                     self._autonomous_toy_cd = 30.0 if plan.action == "play" else 45.0
                 return
             return

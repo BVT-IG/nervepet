@@ -145,6 +145,11 @@ class LifeModel:
         self.needs["curiosity"] = min(1.0, self.needs["curiosity"] + 0.08)
         self._event(valence=0.17, arousal=0.13, confidence=0.04)
 
+    def on_play_missed(self) -> None:
+        """A self-started play attempt that ended without reaching its target."""
+        self.needs["boredom"] = min(1.0, self.needs["boredom"] + 0.035)
+        self._event(valence=-0.025, frustration=0.035, confidence=-0.01)
+
     def on_startle(self) -> None:
         self.needs["safety"] = min(1.0, self.needs["safety"] + 0.28)
         self._event(valence=-0.12, arousal=0.35, stress=0.32, confidence=-0.08)

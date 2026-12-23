@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Close the autonomous play loop: intentions now have bounded lifetimes, successful catches are rewarded, and missed attempts gently update boredom, frustration and playfulness.
+- User return/carry interruption cancels autonomous play without penalizing the pet.
+- Add a regression check for learning from missed autonomous play.
+
+## Unreleased
+
 - Keep LoafLM-10M and BeeLLM-Somnia 13M as the default tiny voice models; do not grow the default footprint for generic chat capability.
 - Make free speech more characterful with short personality/emotion impulses and high-entropy sampling, allowing harmless mistakes, tangents, dream fragments and nonsense.
 - Add regression coverage for the tiny-model sampling budget and prompt path.

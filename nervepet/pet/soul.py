@@ -594,6 +594,15 @@ class PetSoul:
             self.profile.night_owl = self.profile.night_owl or _is_late()
             self.profile.evaluate_achievements()
 
+    def autonomous_play_missed(self) -> None:
+        """Record a low-intensity failed self-directed play attempt."""
+        self.life.on_play_missed()
+        self._note("could not catch a self-started bubble")
+        self._remember_life_event(
+            "play", "它尝试追逐一个泡泡，但这次没有追上。", "🫧",
+            outcome="negative", importance=0.25, cooldown=240.0,
+        )
+
     def pounced(self) -> None:
         self.life.on_play()
         self._note("played with a bubble")

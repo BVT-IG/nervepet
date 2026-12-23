@@ -171,6 +171,21 @@ def run() -> int:
 
     check("autonomous intent follows needs and respects safety", check_autonomous_intent)
 
+    def check_missed_autonomous_play():
+        soul = PetSoul(profile=None, skin="capybara")
+        before = dict(soul.life.personality)
+        boredom = soul.life.needs["boredom"]
+        frustration = soul.life.emotions["frustration"]
+        soul.autonomous_play_missed()
+        ok = (soul.life.needs["boredom"] > boredom
+              and soul.life.emotions["frustration"] > frustration
+              and soul.life.personality["playfulness"] < before["playfulness"]
+              and soul._recent_events[-1] == "could not catch a self-started bubble")
+        return ok, f"boredom={boredom:.3f}->{soul.life.needs['boredom']:.3f} frustration={frustration:.3f}->{soul.life.emotions['frustration']:.3f}"
+
+    check("missed autonomous play feeds back into needs, affect and personality",
+          check_missed_autonomous_play)
+
     def check_motivation_planner():
         from ..pet.motivation import Intention, MotivationPlanner
         life = LifeModel()
