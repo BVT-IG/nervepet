@@ -160,6 +160,17 @@ def run() -> int:
             f"roundtrip={roundtrip} safe_counts={safe_counts}"
         )
 
+    def check_autonomous_intent():
+        life = LifeModel()
+        life.needs["boredom"] = 0.9
+        life.needs["curiosity"] = 0.9
+        intent = life.autonomous_intent()
+        life.needs["safety"] = 0.9
+        blocked = life.autonomous_intent()
+        return intent in ("play", "explore") and blocked is None, f"intent={intent} safety_gate={blocked is None}"
+
+    check("autonomous intent follows needs and respects safety", check_autonomous_intent)
+
     check("needs, affect and personality state evolve and round-trip", check_life_model)
 
     def check_life_persistence():
@@ -203,7 +214,7 @@ def run() -> int:
         later = (p.pettings, p.treats, p.plays, p.pounces)
         episode_kinds = {m.get("metadata", {}).get("kind") for m in p.memories}
         learned = (soul.life.learning_counts["pet"] == 1
-                   and soul.life.learning_counts["feed"] == 1
+                   and soul.life.learning_counts["feed"] == 2
                    and soul.life.learning_counts["play"] == 1
                    and soul.life.learning_counts["startle"] == 1)
         ok = (initial == (1, 1, 1, 1) and later == (1, 2, 1, 1)
