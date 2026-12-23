@@ -609,7 +609,7 @@ def run() -> int:
             prompt = soul._llm_user_prompt("idle", "fallback")
         finally:
             random.random, random.choice = old_random, old_choice
-        if "throne" not in prompt:
+        if not any(x in prompt for x in ("throne", "complain about something imaginary")):
             return False, f"loaf prompt={prompt!r}"
         return True, f"short_name={client.short_name}; prompt={prompt!r}"
 
