@@ -662,6 +662,32 @@ def run() -> int:
     check("tiny pet voice favors playful high-entropy speech within a small token budget",
           check_tiny_pet_voice_sampling)
 
+    def check_compact_personality_grounding():
+        soul = PetSoul(profile=None, skin="capybara")
+
+        class TinyModel:
+            is_bee = False
+            is_loaf = True
+
+        soul.llm = TinyModel()
+        soul.life.personality.update(curiosity=0.9, playfulness=0.8)
+        soul.life.emotions.update(stress=0.8, frustration=0.1, valence=0.2)
+        old_choice = random.choice
+        try:
+            random.choice = lambda seq: seq[0]
+            uneasy = soul._llm_user_prompt("idle", "fallback")
+            soul.life.personality.update(curiosity=0.1, persistence=0.95)
+            soul.life.emotions.update(stress=0.1, valence=0.8)
+            happy = soul._llm_user_prompt("idle", "fallback")
+        finally:
+            random.choice = old_choice
+        ok = ("temperament: curious; mood: uneasy." in uneasy
+              and "temperament: stubborn; mood: happy." in happy)
+        return ok, f"uneasy={uneasy[:72]!r} happy={happy[:72]!r}"
+
+    check("tiny-model prompts carry a compact, current personality and mood cue",
+          check_compact_personality_grounding)
+
     def check_body_note():
         soul = PetSoul(profile=None, skin="capybara")
         soul.pet()
