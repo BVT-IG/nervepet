@@ -1,3 +1,9 @@
+## Unreleased
+
+- Keep LoafLM-10M and BeeLLM-Somnia 13M as the default tiny voice models; do not grow the default footprint for generic chat capability.
+- Make free speech more characterful with short personality/emotion impulses and high-entropy sampling, allowing harmless mistakes, tangents, dream fragments and nonsense.
+- Add regression coverage for the tiny-model sampling budget and prompt path.
+
 # Changelog
 
 ## Unreleased
