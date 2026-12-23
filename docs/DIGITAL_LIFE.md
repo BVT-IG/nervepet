@@ -31,6 +31,14 @@ emotions defined here.
   current inner-state summary or the latest stored episode. These are context
   only; the model still cannot write to the simulation.
 
+## Intention planning (v1.1)
+
+Autonomous intent selection is isolated in `nervepet/pet/motivation.py`. It converts the existing motivation scores into an immutable `Intention` proposal with an action, target, explanation, score, confidence, and bounded duration. The first supported target is a stationary play bubble; the existing `SugarField → DNa/DNp09` path still determines whether and how the pet approaches it.
+
+The planner is deterministic and rule-based. It requires sustained desktop inactivity, rejects sleeping/flying/feeding states, refuses to act while the pet is carried or the target is unavailable, and blocks high safety or energy pressure. Play and explore thresholds preserve the existing policy. The old `LifeModel.autonomous_intent() -> str | None` API remains as a compatibility wrapper for the runtime.
+
+This is deliberately a small closed-loop increment, not an LLM-controlled agent. The proposal is inspectable and testable; it does not execute movement, write neural currents, or override `Fly.state`.
+
 ## Causal inputs
 
 The model advances from elapsed time, the observed `Fly` body state, satiety,
