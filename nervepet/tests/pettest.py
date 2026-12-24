@@ -651,6 +651,7 @@ def run() -> int:
             ("Say one short thing.", ""),
             ("I am a tiny bee. I am a tiny bee.", ""),
             ("<|mood:happy|> woof!", "woof!"),
+            ("</intl> hello", "hello"),
             ("", ""),
         ]
         for raw, want in cases:

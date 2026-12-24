@@ -168,6 +168,7 @@ def clean_free_reply(raw: str, avoid: tuple[str, ...] = ()) -> str:
     s = s.strip().splitlines()[0].strip() if s.strip() else ""
     s = s.strip(" \t\"'“”‘’「」『』`")
     s = re.sub(r"<\|[^|]+\|>", "", s)
+    s = re.sub(r"</?[A-Za-z][^<>]{0,31}>", "", s)
     s = re.sub(r"^\s*\[[a-zA-Z]+:(?:low|high)\]\s*", "", s)
     s = s.strip(" \t\"'“”‘’「」『』`")
     s = re.sub(r"^(bee|assistant|somnia|mellifera|loaf|cat)\s*:\s*", "", s, flags=re.I)

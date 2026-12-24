@@ -10,6 +10,7 @@
   logic, and prompt path.
 - Bundle the model and its license notice in the single `.deb`.
 - Add a regression test for Pythia-70M detection, context, and compact prompt.
+- Strip XML-like tag artifacts (for example `</intl>`) from all free-model replies.
 - Keep LoafLM-10M as the default; all four models remain local text-only
   alternatives with no model import or ONNX.
 
