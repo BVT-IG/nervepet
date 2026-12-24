@@ -772,7 +772,7 @@ def run() -> int:
             client = LLMClient(model_path=f.name)
             ok = (client.is_databricks and client.is_free
                   and not client.is_loaf and not client.is_bee
-                  and client.short_name == "Databricks-82M"
+                  and client.short_name == "DistilGPT2-82M"
                   and client.context == 1024)
             if not ok:
                 return False, (f"databricks detection failed: profile={client.prompt_profile} "
@@ -794,7 +794,7 @@ def run() -> int:
             return False, f"databricks prompt missing cue: {prompt!r}"
         return True, f"short_name={client.short_name}; context={client.context}; prompt={prompt[:70]!r}"
 
-    check("Databricks-82M is selectable and gets the compact pet prompt",
+    check("DistilGPT2-82M is selectable and gets the compact pet prompt",
           check_databricks_model)
 
     def check_pythia_model():
