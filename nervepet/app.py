@@ -418,6 +418,8 @@ class NervePet:
                  lambda _i: self.set_llm_model("loaf"), False),
                 ("llm_bee", "BeeLLM-13M",
                  lambda _i: self.set_llm_model("bee"), False),
+                ("llm_databricks", "Databricks-82M",
+                 lambda _i: self.set_llm_model("databricks"), False),
             ]),
         }
         tray = Tray(f"神经小宠 · {self.profile.name}", self.data_info, actions,
@@ -470,7 +472,7 @@ class NervePet:
                        force=True)
 
     def set_llm_model(self, key: str) -> None:
-        """Switch between the two fixed bundled character models."""
+        """Switch between the fixed bundled character models."""
         from .pet.llm import MODEL_LABELS, find_model_named
         path = find_model_named(key)
         if path is None:
@@ -513,7 +515,10 @@ class NervePet:
 
     def _sync_llm_model_marks(self) -> None:
         try:
-            for key, label in (("loaf", "LoafLM-10M"), ("bee", "BeeLLM-13M")):
+            for key, label in (
+                ("loaf", "LoafLM-10M"), ("bee", "BeeLLM-13M"),
+                ("databricks", "Databricks-82M"),
+            ):
                 mark = "✓ " if self._llm_key == key else "   "
                 self.tray.set_label("llm_" + key, mark + label)
         except Exception:

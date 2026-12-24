@@ -165,7 +165,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--profile", default=None, help=argparse.SUPPRESS)
     parser.add_argument("--reset-profile", action="store_true",
                         help="forget the saved pet before starting (fresh first meeting)")
-    parser.add_argument("--version", action="version", version="nervepet 1.4.0")
+    parser.add_argument("--version", action="version", version="nervepet 1.5.0")
     return parser
 
 

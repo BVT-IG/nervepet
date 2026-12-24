@@ -764,6 +764,38 @@ def run() -> int:
     check("LoafLM model name, role prefix and cat prompt are wired",
           check_loaf_model)
 
+    def check_databricks_model():
+        from ..pet.llm import LLMClient
+        with tempfile.NamedTemporaryFile(
+                suffix="distilgpt2-finetuned-databricks.Q4_K_M.gguf") as f:
+            client = LLMClient(model_path=f.name)
+            ok = (client.is_databricks and client.is_free
+                  and not client.is_loaf and not client.is_bee
+                  and client.short_name == "Databricks-82M"
+                  and client.context == 1024)
+            if not ok:
+                return False, (f"databricks detection failed: profile={client.prompt_profile} "
+                               f"short={client.short_name} context={client.context}")
+        soul = PetSoul(profile=None, skin="capybara")
+        class DummyDatabricks:
+            is_bee = False
+            is_loaf = False
+            is_databricks = True
+        soul.llm = DummyDatabricks()
+        old_random, old_choice = random.random, random.choice
+        try:
+            random.random = lambda: 0.9
+            random.choice = lambda seq: seq[-1]
+            prompt = soul._llm_user_prompt("idle", "fallback")
+        finally:
+            random.random, random.choice = old_random, old_choice
+        if not prompt.startswith("temperament:"):
+            return False, f"databricks prompt missing cue: {prompt!r}"
+        return True, f"short_name={client.short_name}; context={client.context}; prompt={prompt[:70]!r}"
+
+    check("Databricks-82M is selectable and gets the compact pet prompt",
+          check_databricks_model)
+
     # ------------------------------------------------- character studio data
 
     def check_character_registry():

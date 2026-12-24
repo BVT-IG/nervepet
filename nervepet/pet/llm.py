@@ -27,10 +27,11 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
-# Default dialogue model: LoafLM-10M F32 (cat companion, license: other,
-# project owner confirmed use).  BeeLLM-Somnia 13M Q8_0 (Apache-2.0) is kept
-# as the smaller fallback/alternative.  Both are local random-text models;
-# the fixed Chinese bank is separate and mixed in for occasional Chinese.
+# Fixed bundled character models: LoafLM-10M (default, license: other),
+# BeeLLM-Somnia 13M (Apache-2.0), and the user-requested
+# distilgpt2-finetuned-databricks Q4_K_M (Apache-2.0).  They are local
+# random-text models; the fixed Chinese bank is separate and mixed in for
+# occasional Chinese.
 _MODEL_CANDIDATES = (
     "/usr/share/nervepet/models/LoafLM-10M-F32.gguf",
     "~/.local/share/nervepet/models/LoafLM-10M-F32.gguf",
@@ -39,9 +40,20 @@ _MODEL_CANDIDATES = (
     "~/.local/share/nervepet/models/BeeLLM-13M-Somnia-Q8_0.gguf",
     "~/.local/share/nervepet/models/BeeLLM-13M-Somnia.gguf",
     "models/BeeLLM-13M-Somnia-Q8_0.gguf",
+    "/usr/share/nervepet/models/distilgpt2-finetuned-databricks.Q4_K_M.gguf",
+    "~/.local/share/nervepet/models/distilgpt2-finetuned-databricks.Q4_K_M.gguf",
+    "models/distilgpt2-finetuned-databricks.Q4_K_M.gguf",
 )
-MODEL_LABELS = {"loaf": "LoafLM-10M", "bee": "BeeLLM-13M"}
-_MODEL_NEEDLES = {"loaf": ("loaf",), "bee": ("beellm",)}
+MODEL_LABELS = {
+    "loaf": "LoafLM-10M",
+    "bee": "BeeLLM-13M",
+    "databricks": "Databricks-82M",
+}
+_MODEL_NEEDLES = {
+    "loaf": ("loaf",),
+    "bee": ("beellm",),
+    "databricks": ("databricks", "distilgpt2"),
+}
 
 _SERVER_CANDIDATES = (
     "~/.local/bin/llama-server",
@@ -100,7 +112,7 @@ def _find_model(explicit: str | None) -> Path | None:
 
 
 def find_model_named(key: str) -> Path | None:
-    """Find one of the two fixed bundled character models."""
+    """Find one of the fixed bundled character models."""
     needles = _MODEL_NEEDLES.get(key.lower())
     if not needles:
         return None
@@ -183,7 +195,8 @@ class LLMClient:
                  context: int | None = None):
         self.model = _find_model(model_path)
         self._profile = prompt_profile or self._infer_profile()
-        self._context = int(context or (128 if self._profile == "loaf" else 2048))
+        default_context = {"loaf": 128, "databricks": 1024}.get(self._profile, 2048)
+        self._context = int(context or default_context)
         self._label = ""
         self.server = _find_server(server_path)
         self.port = 0
@@ -211,6 +224,8 @@ class LLMClient:
             return "loaf"
         if "beellm" in name or "bee" in name:
             return "bee"
+        if "databricks" in name or "distilgpt2" in name:
+            return "databricks"
         if any(part in name for part in ("qwen", "llama", "smol", "instruct", "chat")):
             return "chat"
         return "free"
@@ -232,8 +247,13 @@ class LLMClient:
         return self._profile == "loaf" or "loaf" in self.model_name.lower()
 
     @property
+    def is_databricks(self) -> bool:
+        return self._profile == "databricks" or "databricks" in self.model_name.lower()
+
+    @property
     def is_free(self) -> bool:
-        return self._profile in ("bee", "loaf", "free") or self.is_bee or self.is_loaf
+        return (self._profile in ("bee", "loaf", "databricks", "free")
+                or self.is_bee or self.is_loaf or self.is_databricks)
 
     @property
     def short_name(self) -> str:
@@ -248,6 +268,8 @@ class LLMClient:
             return "Qwen3-0.6B"
         if "beellm" in name:
             return "BeeLLM-13M"
+        if "databricks" in name or "distilgpt2" in name:
+            return "Databricks-82M"
         return self.model_name[:24]
 
     def start(self) -> bool:

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.0 — 2026-12-24
+
+### Third fixed dialogue model
+
+- Add the user-requested `QuantFactory/distilgpt2-finetuned-databricks-GGUF`
+  model as `Databricks-82M` (Q4_K_M, Apache-2.0, context 1024).
+- Add it to the fixed model list, the tray AI model switcher, the model
+  detection/needle logic, and the prompt path.
+- Bundle the model and its license notice in the single `.deb`.
+- Keep LoafLM-10M and BeeLLM-Somnia 13M as the default/tiny options; the
+  82 MB third model is an explicit user choice.
+- Add a regression test for Databricks detection, context, and compact prompt.
+
 ## 1.4.0 — 2026-12-24
 
 ### Digital-life loop
