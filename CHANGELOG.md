@@ -1,3 +1,8 @@
+## Unreleased
+
+- Expose the bundled Databricks-finetuned DistilGPT2 GGUF as an explicit `DistilGPT2-82M` choice in the model menu; preserve the existing filename and `databricks` profile compatibility.
+- Add a regression check for DistilGPT2 model naming and selection.
+
 # Changelog
 
 ## 1.6.0 — 2026-12-24

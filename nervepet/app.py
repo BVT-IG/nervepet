@@ -418,8 +418,8 @@ class NervePet:
                  lambda _i: self.set_llm_model("loaf"), False),
                 ("llm_bee", "BeeLLM-13M",
                  lambda _i: self.set_llm_model("bee"), False),
-                ("llm_databricks", "Databricks-82M",
-                 lambda _i: self.set_llm_model("databricks"), False),
+                ("llm_distilgpt2", "DistilGPT2-82M",
+                 lambda _i: self.set_llm_model("distilgpt2"), False),
                 ("llm_pythia", "Pythia-70M",
                  lambda _i: self.set_llm_model("pythia"), False),
             ]),
@@ -519,7 +519,7 @@ class NervePet:
         try:
             for key, label in (
                 ("loaf", "LoafLM-10M"), ("bee", "BeeLLM-13M"),
-                ("databricks", "Databricks-82M"), ("pythia", "Pythia-70M"),
+                ("distilgpt2", "DistilGPT2-82M"), ("pythia", "Pythia-70M"),
             ):
                 mark = "✓ " if self._llm_key == key else "   "
                 self.tray.set_label("llm_" + key, mark + label)
