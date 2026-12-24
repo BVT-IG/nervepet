@@ -10,7 +10,7 @@ NervePet 现在只使用 **llama.cpp**，只支持三个固定的、随主包内
 
 ## 极小模型优先策略
 
-不把通用聊天模型的参数规模当作升级目标。默认继续使用现有 10M/13M GGUF（约 41 MB / 15 MB）；用户指定的 Databricks-82M 作为第三个显式选项（约 82 MB）。两者都先通过提示词、采样、角色记忆和语气变化提升生命感。任何候选模型必须同时报告文件体积、峰值 RSS、首 token 延迟、生成速度、CPU 占用和实际中文/英文宠物语料表现。除非用户明确接受更大的安装包，否则不引入数百 MB 级模型作为默认依赖。
+不把通用聊天模型的参数规模当作升级目标。默认继续使用现有 10M/13M GGUF（约 41 MB / 15 MB）；用户指定的 Databricks-82M 作为第三个显式选项（约 82 MB）。三个模型都先通过提示词、采样、角色记忆和语气变化提升生命感。任何候选模型必须同时报告文件体积、峰值 RSS、首 token 延迟、生成速度、CPU 占用和实际中文/英文宠物语料表现。除非用户明确接受更大的安装包，否则不引入数百 MB 级模型作为默认依赖。
 
 ## 三个模型
 
@@ -19,6 +19,8 @@ NervePet 现在只使用 **llama.cpp**，只支持三个固定的、随主包内
 | LoafLM-10M F32 | 约 41 MB | `other`（项目所有者已确认使用） | 猫脑、短句、懒、怪、会跑题 |
 | BeeLLM-Somnia 13M Q8_0 | 约 15 MB | Apache-2.0 | 蜜蜂、英文短句、胡话、`[mood]` 标签 |
 | Databricks-82M | 约 82 MB | Apache-2.0 | distilgpt2 微调，偏技术/结构化，作为用户指定第三模型 |
+
+Databricks 模型来源：[QuantFactory/distilgpt2-finetuned-databricks-GGUF](https://huggingface.co/QuantFactory/distilgpt2-finetuned-databricks-GGUF)，使用 Q4_K_M 量化。
 
 三者都由本机 `llama-server` 运行，只监听 `127.0.0.1` 的随机端口；模型 HTTP 请求仅在本机 loopback 进程间传输，不访问外网。LoafLM 使用 context 128，BeeLLM 使用 2048，Databricks-82M 使用 1024。**同一时间只启用一个**；缺失/未加载完/正忙时回退中文台词库。模型服务通过后台线程和单请求队列运行，避免生成阻塞 GTK 主循环；服务退出时会被关闭。运行时的 HTTP 请求只发往本机 loopback，不连接云端。
 
