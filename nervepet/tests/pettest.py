@@ -14,6 +14,7 @@ import os
 import random
 import shutil
 import tempfile
+from pathlib import Path
 
 import cairo
 import numpy as np
@@ -767,9 +768,19 @@ def run() -> int:
 
     def check_databricks_model():
         from ..pet.llm import LLMClient
+        from ..pet import llm as llm_mod
         with tempfile.NamedTemporaryFile(
                 suffix="distilgpt2-finetuned-databricks.Q4_K_M.gguf") as f:
             client = LLMClient(model_path=f.name)
+            old_candidates = llm_mod._MODEL_CANDIDATES
+            llm_mod._MODEL_CANDIDATES = (f.name,)
+            try:
+                for key in ("databricks", "distilgpt2"):
+                    resolved = llm_mod.find_model_named(key)
+                    if resolved is None or resolved.name != Path(f.name).name:
+                        return False, f"{key} did not resolve to the Databricks file"
+            finally:
+                llm_mod._MODEL_CANDIDATES = old_candidates
             ok = (client.is_databricks and client.is_free
                   and not client.is_loaf and not client.is_bee
                   and client.short_name == "DistilGPT2-82M"

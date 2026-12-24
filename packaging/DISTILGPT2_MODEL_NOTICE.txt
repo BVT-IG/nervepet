@@ -1,3 +1,4 @@
+DistilGPT2-82M (Databricks fine-tune)
 distilgpt2-finetuned-databricks.Q4_K_M.gguf
 
 Upstream: https://huggingface.co/QuantFactory/distilgpt2-finetuned-databricks-GGUF

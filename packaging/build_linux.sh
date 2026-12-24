@@ -67,8 +67,8 @@ copy_llm() {
           "$dest/usr/share/doc/nervepet/MODEL_LICENSE-APACHE-2.0"
     install -m 644 packaging/LOAF_LM_NOTICE.txt \
           "$dest/usr/share/doc/nervepet/MODEL_NOTICE-LoafLM-10M.txt"
-    install -m 644 packaging/DATABRICKS_MODEL_NOTICE.txt \
-          "$dest/usr/share/doc/nervepet/MODEL_NOTICE-Databricks-82M.txt"
+    install -m 644 packaging/DISTILGPT2_MODEL_NOTICE.txt \
+          "$dest/usr/share/doc/nervepet/MODEL_NOTICE-DistilGPT2-82M.txt"
     install -m 644 packaging/PYTHIA_MODEL_NOTICE.txt \
           "$dest/usr/share/doc/nervepet/MODEL_NOTICE-Pythia-70M.txt"
     install -m 644 "$HOME/llama.cpp/LICENSE" \
@@ -93,7 +93,7 @@ Homepage: https://github.com/BVT-IG/nervepet
 Description: living FlyWire connectome desktop pet with fixed tiny models
  NervePet is a desktop pet driven by a real 668-neuron FlyWire
  connectome simulation at 1 kHz. It bundles its fixed character
- models, LoafLM-10M, BeeLLM-Somnia 13M, Databricks-82M and Pythia-70M, and
+ models, LoafLM-10M, BeeLLM-Somnia 13M, DistilGPT2-82M and Pythia-70M, and
  a local llama-server runtime. Models are not user-imported; only these are
  selectable.
 CONTROL

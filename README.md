@@ -31,7 +31,7 @@ connecting a real connectome simulation to an interactive application.
   positions. Clicking a region injects current into the nearest circuit
   neurons; clicking GF makes the pet escape through the real pathway.
 - **Local, private, text-only AI.** Four fixed text models, LoafLM-10M, BeeLLM-Somnia 13M,
-  Databricks-82M and Pythia-70M, run through a bundled `llama-server`. Output is only text
+  DistilGPT2-82M and Pythia-70M, run through a bundled `llama-server`. Output is only text
   bubbles and a local journal: no audio generation, speech synthesis, or playback.
   A compact trait/mood cue keeps each tiny model grounded in its current inner state. There is no model import,
   no ONNX, no telemetry, no account, and no external network access (model requests use localhost only).
@@ -95,7 +95,7 @@ package does, under the notices in [docs/AI_DIALOGUE.md](docs/AI_DIALOGUE.md).
 | Tray → Brain | Open the live connectome viewer; click to stimulate. |
 | Tray → Journal | Open the local journal and live neural readouts. |
 | Tray → Character Studio | Build a custom character from parts; manage recovery. |
-| Tray → AI Models | Switch between LoafLM-10M, BeeLLM-13M, Databricks-82M and Pythia-70M. |
+| Tray → AI Models | Switch between LoafLM-10M, BeeLLM-13M, DistilGPT2-82M and Pythia-70M. |
 | Tray → AI Dialogue | Toggle local AI dialogue at runtime. |
 
 Useful flags:
@@ -160,7 +160,7 @@ The dialogue layer is intentionally separate from the body:
   lines remain reachable.
 - Models are fixed and bundled in the release package: LoafLM-10M (default,
   license `other`, project owner confirmed use), BeeLLM-Somnia 13M
-  (Apache-2.0), the user-requested Databricks-82M
+  (Apache-2.0), the user-requested DistilGPT2-82M
   (`distilgpt2-finetuned-databricks` Q4_K_M, Apache-2.0), and the
   user-requested Pythia-70M (ONIX `pythia-70m-Q8_0`, Apache-2.0), all run by
   llama.cpp on `127.0.0.1`.
@@ -301,7 +301,7 @@ upstream/             # untouched macOS reference implementation
 - **FlyWire-derived data:** CC BY-NC 4.0; see
   [DATA_LICENSE.md](DATA_LICENSE.md) and `upstream/data/`.
 - **Dialogue models:** LoafLM-10M (`other`; project owner confirmed use),
-  BeeLLM-Somnia 13M (Apache-2.0), Databricks-82M
+  BeeLLM-Somnia 13M (Apache-2.0), DistilGPT2-82M
   (`distilgpt2-finetuned-databricks` Q4_K_M, Apache-2.0), and Pythia-70M
   (ONIX `pythia-70m-Q8_0`, Apache-2.0). llama.cpp is MIT. Details and notices are in
   [docs/AI_DIALOGUE.md](docs/AI_DIALOGUE.md).

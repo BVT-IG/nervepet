@@ -153,4 +153,4 @@ upstream parity suites. It is deterministic, needs no display and no GTK:
 What the suite deliberately does **not** cover: compositor stacking, XShape
 input regions, pointer grabs, tray icons, the journal GTK window, or starting a
 real local LLM server. Those still require a live desktop or an installed
-LoafLM-10M / BeeLLM-13M / Databricks-82M / Pythia-70M model, as they did in the original port.
+LoafLM-10M / BeeLLM-13M / DistilGPT2-82M / Pythia-70M model, as they did in the original port.

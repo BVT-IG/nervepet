@@ -26,7 +26,7 @@ NervePet 是一个开源 Linux 桌面宠物。它不是循环播放的动画：�
   4 ms 的首次放电延迟。
 - **可以看见的科学。** 脑窗口显示 23,210 个重建胞体位置。点击任意区域会给
   最近的回路神经元注入电流；点巨纤维，宠物会通过真实通路逃逸。
-- **本地、私密的 AI。** LoafLM-10M、BeeLLM-Somnia 13M、Databricks-82M 与 Pythia-70M 四个固定模型通过
+- **本地、私密的 AI。** LoafLM-10M、BeeLLM-Somnia 13M、DistilGPT2-82M 与 Pythia-70M 四个固定模型通过
   随包内置的 `llama-server` 运行。只有文字气泡与本地手账，没有音频生成、语音
   合成或声音播放；没有模型导入、没有 ONNX、没有遥测、没有账号，也不访问外网（模型请求仅走本机 localhost）。
 - **会表达性格的外观。** 咕咕和初代小飞由 cairo 程序化绘制；眨眼、呼吸和待机时的轻微歪头/弹动会反映好奇心、谨慎、玩耍倾向和压力。自定义角色可拼接身体、头、眼睛、四腿、尾巴、翅膀、花纹和配饰。
@@ -81,7 +81,7 @@ sudo apt install python3-numpy python3-cairo python3-xlib python3-gi \
 | 托盘 → 它的小脑袋 | 打开实时连接组窗口；点击可刺激。 |
 | 托盘 → 小宠手账 | 打开本地手账和实时神经读数。 |
 | 托盘 → 角色工坊 | 用零件拼自定义角色；管理恢复站。 |
-| 托盘 → AI 模型 | 在 LoafLM-10M、BeeLLM-13M、Databricks-82M 与 Pythia-70M 之间切换。 |
+| 托盘 → AI 模型 | 在 LoafLM-10M、BeeLLM-13M、DistilGPT2-82M 与 Pythia-70M 之间切换。 |
 | 托盘 → AI 台词 | 运行时开关本地 AI 发言。 |
 
 常用参数：
@@ -141,7 +141,7 @@ FlyWire v783 的 23,210 个胞体位置；交互回路使用其中 668 个神经
 - 自定义角色可以写一组平坦的专属台词；这些台词会并入同一个固定台词池，
   与全局 200 多条台词一起等概率抽取，不会让共享台词失效。
 - 发布包固定内置 LoafLM-10M（默认，`other` 许可，项目所有者已确认使用）、
-  BeeLLM-Somnia 13M（Apache-2.0）、用户指定的 Databricks-82M
+  BeeLLM-Somnia 13M（Apache-2.0）、用户指定的 DistilGPT2-82M
   （`distilgpt2-finetuned-databricks` Q4_K_M，Apache-2.0）与用户指定的
   Pythia-70M（ONIX `pythia-70m-Q8_0`，Apache-2.0），由 llama.cpp 在
   `127.0.0.1` 运行。
@@ -265,7 +265,7 @@ upstream/             # 未修改的 macOS 参考实现
 - **FlyWire 派生数据：** CC BY-NC 4.0，见
   [DATA_LICENSE.md](DATA_LICENSE.md) 与 `upstream/data/`。
 - **台词模型：** LoafLM-10M（`other`；项目所有者已确认使用）、
-  BeeLLM-Somnia 13M（Apache-2.0）、Databricks-82M
+  BeeLLM-Somnia 13M（Apache-2.0）、DistilGPT2-82M
   （`distilgpt2-finetuned-databricks` Q4_K_M，Apache-2.0）与 Pythia-70M
   （ONIX `pythia-70m-Q8_0`，Apache-2.0）；llama.cpp 为 MIT。细节与声明见
   [docs/AI_DIALOGUE.md](docs/AI_DIALOGUE.md)。

@@ -87,14 +87,14 @@
 
 `pet/llm.py` 提供固定模型客户端：
 
-- 模型：**随主包内置** LoafLM-10M（默认）、BeeLLM-Somnia 13M、Databricks-82M 与 Pythia-70M；只通过托盘“AI 模型”切换，不接受导入或 ONNX。
+- 模型：**随主包内置** LoafLM-10M（默认）、BeeLLM-Somnia 13M、DistilGPT2-82M 与 Pythia-70M；只通过托盘“AI 模型”切换，不接受导入或 ONNX。
 - 运行时：内置 `llama-server`（llama.cpp）；模型一次只启用一个。
 - 说话：75% 概率让当前模型自由回答随机短提示；不提供参考台词，英文/中文/胡话都接受。25% 概率直接说 `LINES` 里的固定中文台词；模型不可用/正忙时全部回退中文库。
 - 反重复：每次随机 seed、高温度、`repeat_penalty`、最近 8 句 avoid 列表；输出清理 `[mood]` 标签、提示词回声、AI 自称、超长和重复句，最多重抽 3 次。
 - Body note：`PetSoul` 记录最近 6 件身体事件（被摸、吃饼干、玩泡泡、巨纤维惊跳、被抱起/放下、睡着/醒来）；约 35% 的 AI 请求附带最近 3 件作为语境，只作提示，不作参考台词，也不回写大脑。
 - AI 只决定措辞。它不写回 `Fly.state`、不改神经电流、不决定动作；身体始终由 668 神经元回路驱动。
 - 异步单请求槽：生成在后台线程里，主循环仍以 60 fps 渲染；模型首字延迟不会卡住宠物。
-- 托盘菜单“AI 台词”可运行时开关，“AI 模型”可切换 LoafLM / BeeLLM / Databricks-82M / Pythia-70M；`--llm-server`、`--no-llm` 可在命令行指定。
+- 托盘菜单“AI 台词”可运行时开关，“AI 模型”可切换 LoafLM / BeeLLM / DistilGPT2-82M / Pythia-70M；`--llm-server`、`--no-llm` 可在命令行指定。
 
 ## 咕咕、初代小飞与零件角色
 

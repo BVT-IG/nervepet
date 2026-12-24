@@ -22,7 +22,9 @@ NervePet 现在只使用 **llama.cpp**，只支持四个固定的、随主包内
 | DistilGPT2-82M | 约 82 MB | Apache-2.0 | DistilGPT2 的 Databricks 微调版，作为用户指定第三模型 |
 | Pythia-70M | 约 73 MB | Apache-2.0 | EleutherAI/pythia-70m 的 Q8_0 量化，通用基础模型 |
 
-DistilGPT2（Databricks 微调版）模型来源：[QuantFactory/distilgpt2-finetuned-databricks-GGUF](https://huggingface.co/QuantFactory/distilgpt2-finetuned-databricks-GGUF)，使用 Q4_K_M 量化。
+DistilGPT2-82M（Databricks 微调版）模型来源：[QuantFactory/distilgpt2-finetuned-databricks-GGUF](https://huggingface.co/QuantFactory/distilgpt2-finetuned-databricks-GGUF)，使用 Q4_K_M 量化。
+
+兼容性：内部 profile/旧 key 仍为 `databricks`，菜单选择 key 为 `distilgpt2`；两者指向同一个 `distilgpt2-finetuned-databricks.Q4_K_M.gguf` 文件。
 
 Pythia 模型来源：[pranil00/ONIX-pythia-70m-GGUF](https://huggingface.co/pranil00/ONIX-pythia-70m-GGUF)，使用 Q8_0 量化。
 
@@ -69,11 +71,11 @@ Pythia 模型来源：[pranil00/ONIX-pythia-70m-GGUF](https://huggingface.co/pra
 
 ## 包与许可
 
-主包 `nervepet_1.6.0+models_amd64.deb` 包含四个 GGUF、`llama-server` 和许可证/声明：
+主包 `nervepet_1.6.1+models_amd64.deb` 包含四个 GGUF、`llama-server` 和许可证/声明：
 
 - LoafLM-10M：上游 `license: other`；完整包携带 `MODEL_NOTICE-LoafLM-10M.txt`。
 - BeeLLM-Somnia：Apache-2.0。
-- DistilGPT2-82M：Apache-2.0；完整包携带 `MODEL_NOTICE-Databricks-82M.txt`。
+- DistilGPT2-82M：Apache-2.0；完整包携带 `MODEL_NOTICE-DistilGPT2-82M.txt`。
 - Pythia-70M：Apache-2.0；完整包携带 `MODEL_NOTICE-Pythia-70M.txt`。
 - llama.cpp：MIT。
 - 不再依赖 `onnxruntime`，不携带 ONNX 模型。

@@ -1,9 +1,14 @@
-## Unreleased
-
-- Expose the bundled Databricks-finetuned DistilGPT2 GGUF as an explicit `DistilGPT2-82M` choice in the model menu; preserve the existing filename and `databricks` profile compatibility.
-- Add a regression check for DistilGPT2 model naming and selection.
-
 # Changelog
+
+## 1.6.1 — 2026-12-24
+
+### DistilGPT2 label and compatibility
+
+- Expose the bundled Databricks-finetuned DistilGPT2 GGUF as `DistilGPT2-82M` in the model menu and UI.
+- Preserve the existing `databricks` profile/key and file name for backward compatibility.
+- Add the `distilgpt2` selection key; both keys resolve to the same model file.
+- Update the user-facing docs, packaging notice, and CLI version.
+- Add a regression check that both model keys resolve.
 
 ## 1.6.0 — 2026-12-24
 

@@ -10,7 +10,7 @@ NervePet 的目标不是做一个会回答问题的桌面聊天机器人，而�
 
 1. **行为因果可信**：能行动时，优先让内部需求影响环境目标，再由感知和连接组产生动作；不直接写入运动结果。
 2. **低熵、低资源**：优先复用现有回路和状态，避免堆叠大量规则、模型和后台服务。
-3. **极小文字模型**：只负责表达，不负责控制；优先维持 LoafLM-10M / BeeLLM-Somnia 13M 的体积；用户指定的 Databricks-82M 与 Pythia-70M 作为第三、第四选项。
+3. **极小文字模型**：只负责表达，不负责控制；优先维持 LoafLM-10M / BeeLLM-Somnia 13M 的体积；用户指定的 DistilGPT2-82M 与 Pythia-70M 作为第三、第四选项。
 4. **连续性**：状态、性格变化和重要经历在本地保存，跨会话可恢复。
 5. **诚实可验证**：明确标注哪些来自 FlyWire、哪些是建模、哪些只是视觉或文字表现。
 
@@ -215,10 +215,10 @@ NervePet 是**纯文字表达**：文字气泡和本地手账，不生成音频�
 
 - LoafLM-10M F32：默认模型，约 41 MB。
 - BeeLLM-Somnia 13M Q8_0：替代模型，约 15 MB，Apache-2.0。
-- Databricks-82M：`distilgpt2-finetuned-databricks` Q4_K_M，约 82 MB，Apache-2.0（用户指定）。
+- DistilGPT2-82M：`distilgpt2-finetuned-databricks` Q4_K_M，约 82 MB，Apache-2.0（用户指定）。
 - Pythia-70M：ONIX `pythia-70m-Q8_0`，约 73 MB，Apache-2.0（用户指定）。
 - llama.cpp 的 `llama-server` 在本机启动，监听随机端口的 `127.0.0.1`。
-- 同一时刻只启动一个模型；LoafLM 默认上下文 128，BeeLLM 默认上下文 2048，Databricks-82M 默认上下文 1024，Pythia-70M 默认上下文 2048。
+- 同一时刻只启动一个模型；LoafLM 默认上下文 128，BeeLLM 默认上下文 2048，DistilGPT2-82M 默认上下文 1024，Pythia-70M 默认上下文 2048。
 - 模型缺失、服务启动失败、请求忙或输出不合格时，使用固定中文台词库。
 - 运行时不连接云端、不上传对话、不发送遥测。localhost HTTP 仅用于本机进程之间的模型请求。
 
