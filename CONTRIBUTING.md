@@ -91,7 +91,7 @@ The pet layer is not in upstream. See
 
 ## AI and character data
 
-- AI is optional. The four fixed models are LoafLM-10M, BeeLLM-Somnia 13M, Databricks-82M and Pythia-70M;
+- AI is optional. The four fixed models are LoafLM-10M, BeeLLM-Somnia 13M, DistilGPT2-82M and Pythia-70M;
   there is no model import or ONNX. `--no-llm` disables model speech. See
   [`docs/AI_DIALOGUE.md`](docs/AI_DIALOGUE.md) for licenses and behavior.
 - A custom character is JSON built from modular parts. The files live under
