@@ -51,13 +51,15 @@ _MODEL_CANDIDATES = (
 MODEL_LABELS = {
     "loaf": "LoafLM-10M",
     "bee": "BeeLLM-13M",
-    "databricks": "Databricks-82M",
+    "databricks": "DistilGPT2-82M",
+    "distilgpt2": "DistilGPT2-82M",
     "pythia": "Pythia-70M",
 }
 _MODEL_NEEDLES = {
     "loaf": ("loaf",),
     "bee": ("beellm",),
     "databricks": ("databricks", "distilgpt2"),
+    "distilgpt2": ("distilgpt2", "databricks"),
     "pythia": ("pythia",),
 }
 
@@ -282,7 +284,7 @@ class LLMClient:
         if "beellm" in name:
             return "BeeLLM-13M"
         if "databricks" in name or "distilgpt2" in name:
-            return "Databricks-82M"
+            return "DistilGPT2-82M"
         if "pythia" in name or "onix" in name:
             return "Pythia-70M"
         return self.model_name[:24]
