@@ -1,0 +1,11 @@
+pythia-70m-Q8_0.gguf
+
+Upstream: https://huggingface.co/pranil00/ONIX-pythia-70m-GGUF
+Original base model: https://huggingface.co/EleutherAI/pythia-70m
+Quantization: Q8_0 (GGUF, llama.cpp)
+License: Apache-2.0
+SHA-256: 4c8472a7dcdaa49bebce7e6e82034582291349388d1712d59acc11d53f91976f
+
+The ONIX model card identifies the model as a Q8_0 GGUF quantization of
+EleutherAI/pythia-70m and states Apache-2.0.  The base Pythia-70M model is a
+general text model, not an instruction-tuned pet dialogue model.

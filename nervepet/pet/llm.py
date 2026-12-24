@@ -28,8 +28,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 # Fixed bundled character models: LoafLM-10M (default, license: other),
-# BeeLLM-Somnia 13M (Apache-2.0), and the user-requested
-# distilgpt2-finetuned-databricks Q4_K_M (Apache-2.0).  They are local
+# BeeLLM-Somnia 13M (Apache-2.0), the user-requested
+# distilgpt2-finetuned-databricks Q4_K_M (Apache-2.0), and the user-requested
+# ONIX-pythia-70m Q8_0 (Apache-2.0).  They are local
 # random-text models; the fixed Chinese bank is separate and mixed in for
 # occasional Chinese.
 _MODEL_CANDIDATES = (
@@ -43,16 +44,21 @@ _MODEL_CANDIDATES = (
     "/usr/share/nervepet/models/distilgpt2-finetuned-databricks.Q4_K_M.gguf",
     "~/.local/share/nervepet/models/distilgpt2-finetuned-databricks.Q4_K_M.gguf",
     "models/distilgpt2-finetuned-databricks.Q4_K_M.gguf",
+    "/usr/share/nervepet/models/pythia-70m-Q8_0.gguf",
+    "~/.local/share/nervepet/models/pythia-70m-Q8_0.gguf",
+    "models/pythia-70m-Q8_0.gguf",
 )
 MODEL_LABELS = {
     "loaf": "LoafLM-10M",
     "bee": "BeeLLM-13M",
     "databricks": "Databricks-82M",
+    "pythia": "Pythia-70M",
 }
 _MODEL_NEEDLES = {
     "loaf": ("loaf",),
     "bee": ("beellm",),
     "databricks": ("databricks", "distilgpt2"),
+    "pythia": ("pythia",),
 }
 
 _SERVER_CANDIDATES = (
@@ -226,6 +232,8 @@ class LLMClient:
             return "bee"
         if "databricks" in name or "distilgpt2" in name:
             return "databricks"
+        if "pythia" in name or "onix" in name:
+            return "pythia"
         if any(part in name for part in ("qwen", "llama", "smol", "instruct", "chat")):
             return "chat"
         return "free"
@@ -251,9 +259,13 @@ class LLMClient:
         return self._profile == "databricks" or "databricks" in self.model_name.lower()
 
     @property
+    def is_pythia(self) -> bool:
+        return self._profile == "pythia" or "pythia" in self.model_name.lower()
+
+    @property
     def is_free(self) -> bool:
-        return (self._profile in ("bee", "loaf", "databricks", "free")
-                or self.is_bee or self.is_loaf or self.is_databricks)
+        return (self._profile in ("bee", "loaf", "databricks", "pythia", "free")
+                or self.is_bee or self.is_loaf or self.is_databricks or self.is_pythia)
 
     @property
     def short_name(self) -> str:
@@ -270,6 +282,8 @@ class LLMClient:
             return "BeeLLM-13M"
         if "databricks" in name or "distilgpt2" in name:
             return "Databricks-82M"
+        if "pythia" in name or "onix" in name:
+            return "Pythia-70M"
         return self.model_name[:24]
 
     def start(self) -> bool:

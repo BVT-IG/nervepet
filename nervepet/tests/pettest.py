@@ -796,6 +796,39 @@ def run() -> int:
     check("Databricks-82M is selectable and gets the compact pet prompt",
           check_databricks_model)
 
+    def check_pythia_model():
+        from ..pet.llm import LLMClient
+        with tempfile.NamedTemporaryFile(suffix="pythia-70m-Q8_0.gguf") as f:
+            client = LLMClient(model_path=f.name)
+            ok = (client.is_pythia and client.is_free
+                  and not client.is_loaf and not client.is_bee
+                  and not client.is_databricks
+                  and client.short_name == "Pythia-70M"
+                  and client.context == 2048)
+            if not ok:
+                return False, (f"pythia detection failed: profile={client.prompt_profile} "
+                               f"short={client.short_name} context={client.context}")
+        soul = PetSoul(profile=None, skin="capybara")
+        class DummyPythia:
+            is_bee = False
+            is_loaf = False
+            is_databricks = False
+            is_pythia = True
+        soul.llm = DummyPythia()
+        old_random, old_choice = random.random, random.choice
+        try:
+            random.random = lambda: 0.9
+            random.choice = lambda seq: seq[-1]
+            prompt = soul._llm_user_prompt("idle", "fallback")
+        finally:
+            random.random, random.choice = old_random, old_choice
+        if not prompt.startswith("temperament:"):
+            return False, f"pythia prompt missing cue: {prompt!r}"
+        return True, f"short_name={client.short_name}; context={client.context}; prompt={prompt[:70]!r}"
+
+    check("Pythia-70M is selectable and gets the compact pet prompt",
+          check_pythia_model)
+
     # ------------------------------------------------- character studio data
 
     def check_character_registry():

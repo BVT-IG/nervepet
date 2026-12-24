@@ -10,6 +10,7 @@ LLAMA_SERVER="${LLAMA_SERVER:-$LLAMA_BIN/llama-server}"
 MODEL_SRC="${MODEL_SRC:-$HOME/model/sauers/models/BeeLLM-Somnia/BeeLLM-13M-Somnia-Q8_0.gguf}"
 LOAF_MODEL_SRC="${LOAF_MODEL_SRC:-$HOME/.local/share/nervepet/models/LoafLM-10M-F32.gguf}"
 DATABRICKS_MODEL_SRC="${DATABRICKS_MODEL_SRC:-$HOME/Downloads/nervepet-models/distilgpt2-finetuned-databricks.Q4_K_M.gguf}"
+PYTHIA_MODEL_SRC="${PYTHIA_MODEL_SRC:-$HOME/Downloads/nervepet-models/pythia-70m-Q8_0.gguf}"
 OUT="$ROOT/dist"
 BUILD="$ROOT/build/package"
 rm -rf "$BUILD"
@@ -42,7 +43,7 @@ copy_app() {
 
 copy_llm() {
     local dest="$1"
-    for required in "$LLAMA_SERVER" "$MODEL_SRC" "$LOAF_MODEL_SRC" "$DATABRICKS_MODEL_SRC"; do
+    for required in "$LLAMA_SERVER" "$MODEL_SRC" "$LOAF_MODEL_SRC" "$DATABRICKS_MODEL_SRC" "$PYTHIA_MODEL_SRC"; do
         if [ ! -f "$required" ]; then
             echo "missing required file: $required" >&2
             exit 1
@@ -54,6 +55,7 @@ copy_llm() {
     cp -a "$MODEL_SRC" "$dest/usr/share/nervepet/models/"
     cp -a "$LOAF_MODEL_SRC" "$dest/usr/share/nervepet/models/"
     cp -a "$DATABRICKS_MODEL_SRC" "$dest/usr/share/nervepet/models/"
+    cp -a "$PYTHIA_MODEL_SRC" "$dest/usr/share/nervepet/models/"
     cp -a "$LLAMA_SERVER" "$dest/usr/lib/nervepet/llm/llama-server"
     cp -a "$LLAMA_BIN"/libllama-server-impl.so \
           "$LLAMA_BIN"/libllama-common.so* "$LLAMA_BIN"/libllama.so* \
@@ -67,6 +69,8 @@ copy_llm() {
           "$dest/usr/share/doc/nervepet/MODEL_NOTICE-LoafLM-10M.txt"
     install -m 644 packaging/DATABRICKS_MODEL_NOTICE.txt \
           "$dest/usr/share/doc/nervepet/MODEL_NOTICE-Databricks-82M.txt"
+    install -m 644 packaging/PYTHIA_MODEL_NOTICE.txt \
+          "$dest/usr/share/doc/nervepet/MODEL_NOTICE-Pythia-70M.txt"
     install -m 644 "$HOME/llama.cpp/LICENSE" \
           "$dest/usr/share/doc/nervepet/LLAMA_CPP_LICENSE"
 }
@@ -89,8 +93,9 @@ Homepage: https://github.com/BVT-IG/nervepet
 Description: living FlyWire connectome desktop pet with fixed tiny models
  NervePet is a desktop pet driven by a real 668-neuron FlyWire
  connectome simulation at 1 kHz. It bundles its fixed character
- models, LoafLM-10M, BeeLLM-Somnia 13M and Databricks-82M, and a local
- llama-server runtime. Models are not user-imported; only these are selectable.
+ models, LoafLM-10M, BeeLLM-Somnia 13M, Databricks-82M and Pythia-70M, and
+ a local llama-server runtime. Models are not user-imported; only these are
+ selectable.
 CONTROL
 dpkg-deb --root-owner-group --build "$DEBROOT" "$OUT/nervepet_${FULL_VERSION}_amd64.deb"
 (cd "$OUT" && sha256sum "nervepet_${FULL_VERSION}_amd64.deb" > SHA256SUMS)

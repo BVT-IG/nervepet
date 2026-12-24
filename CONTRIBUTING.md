@@ -23,7 +23,7 @@ For headless work no display is required:
 ```sh
 ./run.sh --simtest          # 6 circuit invariants
 ./run.sh --behaviortest     # 21 simulation-to-body checks
-./run.sh --pettest          # 39 headless pet checks
+./run.sh --pettest          # 40 headless pet checks
 python3 tools/entropy_report.py
 python3 tools/bench_runtime.py
 ```
@@ -91,7 +91,7 @@ The pet layer is not in upstream. See
 
 ## AI and character data
 
-- AI is optional. The three fixed models are LoafLM-10M, BeeLLM-Somnia 13M and Databricks-82M;
+- AI is optional. The four fixed models are LoafLM-10M, BeeLLM-Somnia 13M, Databricks-82M and Pythia-70M;
   there is no model import or ONNX. `--no-llm` disables model speech. See
   [`docs/AI_DIALOGUE.md`](docs/AI_DIALOGUE.md) for licenses and behavior.
 - A custom character is JSON built from modular parts. The files live under
@@ -113,7 +113,7 @@ license boundary clear: code is MIT; FlyWire-derived data under
 ## Packaging and verification tools
 
 - Build the single Linux package with `./packaging/build_linux.sh`. It bundles
-  the three fixed GGUF models and `llama-server`; build prerequisites and output
+  the four fixed GGUF models and `llama-server`; build prerequisites and output
   paths are in [`packaging/README.md`](packaging/README.md).
 - `tools/make_art.py` regenerates `docs/img/skins.png` and `docs/img/pets.gif`
   from production renderers. Regenerate artwork when rendering changes.

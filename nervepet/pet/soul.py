@@ -433,7 +433,8 @@ class PetSoul:
         is_bee = client is not None and getattr(client, "is_bee", False)
         is_loaf = client is not None and getattr(client, "is_loaf", False)
         is_databricks = client is not None and getattr(client, "is_databricks", False)
-        if is_bee or is_loaf or is_databricks:
+        is_pythia = client is not None and getattr(client, "is_pythia", False)
+        if is_bee or is_loaf or is_databricks or is_pythia:
             if is_loaf:
                 prompts = [
                     "hello", "are you awake?", "what do you see?", "what do you hear?",
@@ -451,13 +452,21 @@ class PetSoul:
                     "the cursor is moving.", "the screen is warm.", "what do you want?",
                     "are you in a computer?", "the hive is far away.",
                 ]
-            else:
+            elif is_databricks:
                 prompts = [
                     "hello", "are you awake?", "what are you doing?",
                     "what do you see on the desk?", "say something small",
                     "what is your tiny opinion?", "the desktop is quiet.",
                     "the cursor is moving.", "what do you want?",
                     "tell me a little dream.", "you are a tiny desk creature.",
+                ]
+            else:
+                prompts = [
+                    "hello", "are you awake?", "what do you see?",
+                    "what are you doing?", "say something very short",
+                    "what do you want?", "the desktop is quiet.",
+                    "the cursor is moving.", "the screen is warm.",
+                    "tell me a tiny dream.", "you are a small creature.",
                 ]
             # Loose, low-token impulses suit 10M/13M character models:
             # wandering, silly associations and harmless wrong opinions are welcome.

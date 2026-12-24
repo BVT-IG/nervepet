@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6.0 — 2026-12-24
+
+### Fourth fixed dialogue model
+
+- Add the user-requested `pranil00/ONIX-pythia-70m-GGUF` model as `Pythia-70M`
+  (Q8_0, Apache-2.0, context 2048).
+- Add it to the fixed model list, tray AI model switcher, detection/needle
+  logic, and prompt path.
+- Bundle the model and its license notice in the single `.deb`.
+- Add a regression test for Pythia-70M detection, context, and compact prompt.
+- Keep LoafLM-10M as the default; all four models remain local text-only
+  alternatives with no model import or ONNX.
+
 ## 1.5.0 — 2026-12-24
 
 ### Third fixed dialogue model
