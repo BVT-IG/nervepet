@@ -7,9 +7,6 @@ VERSION="$(awk -F'"' '/^version = /{print $2; exit}' pyproject.toml)"
 FULL_VERSION="${VERSION}+models"
 LLAMA_BIN="${LLAMA_BIN:-$HOME/llama.cpp/build/bin}"
 LLAMA_SERVER="${LLAMA_SERVER:-$LLAMA_BIN/llama-server}"
-MODEL_SRC="${MODEL_SRC:-$HOME/model/sauers/models/BeeLLM-Somnia/BeeLLM-13M-Somnia-Q8_0.gguf}"
-LOAF_MODEL_SRC="${LOAF_MODEL_SRC:-$HOME/.local/share/nervepet/models/LoafLM-10M-F32.gguf}"
-DATABRICKS_MODEL_SRC="${DATABRICKS_MODEL_SRC:-$HOME/Downloads/nervepet-models/distilgpt2-finetuned-databricks.Q4_K_M.gguf}"
 PYTHIA_MODEL_SRC="${PYTHIA_MODEL_SRC:-$HOME/Downloads/nervepet-models/pythia-70m-Q8_0.gguf}"
 OUT="$ROOT/dist"
 BUILD="$ROOT/build/package"
@@ -43,7 +40,7 @@ copy_app() {
 
 copy_llm() {
     local dest="$1"
-    for required in "$LLAMA_SERVER" "$MODEL_SRC" "$LOAF_MODEL_SRC" "$DATABRICKS_MODEL_SRC" "$PYTHIA_MODEL_SRC"; do
+    for required in "$LLAMA_SERVER" "$PYTHIA_MODEL_SRC"; do
         if [ ! -f "$required" ]; then
             echo "missing required file: $required" >&2
             exit 1
@@ -52,9 +49,6 @@ copy_llm() {
     install -d "$dest/usr/share/nervepet/models" \
               "$dest/usr/lib/nervepet/llm/lib" \
               "$dest/usr/share/doc/nervepet"
-    cp -a "$MODEL_SRC" "$dest/usr/share/nervepet/models/"
-    cp -a "$LOAF_MODEL_SRC" "$dest/usr/share/nervepet/models/"
-    cp -a "$DATABRICKS_MODEL_SRC" "$dest/usr/share/nervepet/models/"
     cp -a "$PYTHIA_MODEL_SRC" "$dest/usr/share/nervepet/models/"
     cp -a "$LLAMA_SERVER" "$dest/usr/lib/nervepet/llm/llama-server"
     cp -a "$LLAMA_BIN"/libllama-server-impl.so \
@@ -65,10 +59,6 @@ copy_llm() {
     chmod 755 "$dest/usr/lib/nervepet/llm/llama-server"
     install -m 644 /usr/share/common-licenses/Apache-2.0 \
           "$dest/usr/share/doc/nervepet/MODEL_LICENSE-APACHE-2.0"
-    install -m 644 packaging/LOAF_LM_NOTICE.txt \
-          "$dest/usr/share/doc/nervepet/MODEL_NOTICE-LoafLM-10M.txt"
-    install -m 644 packaging/DISTILGPT2_MODEL_NOTICE.txt \
-          "$dest/usr/share/doc/nervepet/MODEL_NOTICE-DistilGPT2-82M.txt"
     install -m 644 packaging/PYTHIA_MODEL_NOTICE.txt \
           "$dest/usr/share/doc/nervepet/MODEL_NOTICE-Pythia-70M.txt"
     install -m 644 "$HOME/llama.cpp/LICENSE" \
@@ -90,12 +80,11 @@ Installed-Size: $SIZE
 Depends: python3 (>= 3.10), python3-gi, python3-cairo, python3-numpy, python3-pil, python3-xlib, gir1.2-gtk-3.0, gir1.2-ayatanaappindicator3-0.1, fonts-noto-cjk, libssl3t64, libgomp1, libzstd1, zlib1g
 Maintainer: NervePet contributors <nervepet@localhost>
 Homepage: https://github.com/BVT-IG/nervepet
-Description: living FlyWire connectome desktop pet with fixed tiny models
+Description: living FlyWire connectome desktop pet with fixed local dialogue
  NervePet is a desktop pet driven by a real 668-neuron FlyWire
- connectome simulation at 1 kHz. It bundles its fixed character
- models, LoafLM-10M, BeeLLM-Somnia 13M, DistilGPT2-82M and Pythia-70M, and
- a local llama-server runtime. Models are not user-imported; only these are
- selectable.
+ connectome simulation at 1 kHz. It bundles one fixed dialogue model,
+ Pythia-70M, and a local llama-server runtime. The model and AI dialogue
+ are fixed; there is no model import, ONNX, or model-selection menu.
 CONTROL
 dpkg-deb --root-owner-group --build "$DEBROOT" "$OUT/nervepet_${FULL_VERSION}_amd64.deb"
 (cd "$OUT" && sha256sum "nervepet_${FULL_VERSION}_amd64.deb" > SHA256SUMS)

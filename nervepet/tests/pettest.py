@@ -668,7 +668,7 @@ def run() -> int:
 
     def check_tiny_pet_text_sampling():
         from ..pet.llm import LLMClient, LLMRequest
-        with tempfile.NamedTemporaryFile(suffix="LoafLM-10M-F32.gguf") as f:
+        with tempfile.NamedTemporaryFile(suffix="pythia-70m-Q8_0.gguf") as f:
             client = LLMClient(model_path=f.name)
             req = LLMRequest(system="ignored by free models", user="say something odd",
                              fallback="嗯？")
@@ -689,8 +689,7 @@ def run() -> int:
         soul = PetSoul(profile=None, skin="capybara")
 
         class TinyModel:
-            is_bee = False
-            is_loaf = True
+            is_pythia = True
 
         soul.llm = TinyModel()
         soul.life.personality.update(curiosity=0.9, playfulness=0.8)
@@ -724,7 +723,7 @@ def run() -> int:
         soul._neural = {}
         soul._state = "idle"
         class Dummy:
-            is_bee = True
+            is_pythia = True
         soul.llm = Dummy()
         old_random, old_choice = random.random, random.choice
         try:
@@ -738,93 +737,25 @@ def run() -> int:
 
     check("AI body note mentions recent body events", check_body_note)
 
-    def check_loaf_model():
-        from ..pet.llm import LLMClient, clean_free_reply
-        with tempfile.NamedTemporaryFile(suffix="LoafLM-10M-F32.gguf") as f:
-            client = LLMClient(model_path=f.name)
-            if not (client.is_loaf and client.is_free
-                    and client.short_name == "LoafLM-10M"):
-                return False, f"loaf detection failed: {client.short_name}"
-            if clean_free_reply("loaf: hello") != "hello":
-                return False, "loaf role prefix was not stripped"
-        soul = PetSoul(profile=None, skin="capybara")
-        class DummyLoaf:
-            is_bee = False
-            is_loaf = True
-        soul.llm = DummyLoaf()
-        old_random, old_choice = random.random, random.choice
-        try:
-            random.random = lambda: 0.9
-            random.choice = lambda seq: seq[-1]
-            prompt = soul._llm_user_prompt("idle", "fallback")
-        finally:
-            random.random, random.choice = old_random, old_choice
-        if not any(x in prompt for x in ("throne", "complain about something imaginary")):
-            return False, f"loaf prompt={prompt!r}"
-        return True, f"short_name={client.short_name}; prompt={prompt!r}"
-
-    check("LoafLM model name, role prefix and cat prompt are wired",
-          check_loaf_model)
-
-    def check_databricks_model():
+    def check_pythia_model():
         from ..pet.llm import LLMClient
         from ..pet import llm as llm_mod
-        with tempfile.NamedTemporaryFile(
-                suffix="distilgpt2-finetuned-databricks.Q4_K_M.gguf") as f:
+        with tempfile.NamedTemporaryFile(suffix="pythia-70m-Q8_0.gguf") as f:
             client = LLMClient(model_path=f.name)
             old_candidates = llm_mod._MODEL_CANDIDATES
             llm_mod._MODEL_CANDIDATES = (f.name,)
             try:
-                for key in ("databricks", "distilgpt2"):
-                    resolved = llm_mod.find_model_named(key)
-                    if resolved is None or resolved.name != Path(f.name).name:
-                        return False, f"{key} did not resolve to the Databricks file"
+                resolved = llm_mod.find_model_named("pythia")
+                if resolved is None or resolved.name != Path(f.name).name:
+                    return False, "pythia did not resolve through the fixed-model lookup"
             finally:
                 llm_mod._MODEL_CANDIDATES = old_candidates
-            ok = (client.is_databricks and client.is_free
-                  and not client.is_loaf and not client.is_bee
-                  and client.short_name == "DistilGPT2-82M"
-                  and client.context == 1024)
-            if not ok:
-                return False, (f"databricks detection failed: profile={client.prompt_profile} "
-                               f"short={client.short_name} context={client.context}")
-        soul = PetSoul(profile=None, skin="capybara")
-        class DummyDatabricks:
-            is_bee = False
-            is_loaf = False
-            is_databricks = True
-        soul.llm = DummyDatabricks()
-        old_random, old_choice = random.random, random.choice
-        try:
-            random.random = lambda: 0.9
-            random.choice = lambda seq: seq[-1]
-            prompt = soul._llm_user_prompt("idle", "fallback")
-        finally:
-            random.random, random.choice = old_random, old_choice
-        if not prompt.startswith("temperament:"):
-            return False, f"databricks prompt missing cue: {prompt!r}"
-        return True, f"short_name={client.short_name}; context={client.context}; prompt={prompt[:70]!r}"
-
-    check("DistilGPT2-82M is selectable and gets the compact pet prompt",
-          check_databricks_model)
-
-    def check_pythia_model():
-        from ..pet.llm import LLMClient
-        with tempfile.NamedTemporaryFile(suffix="pythia-70m-Q8_0.gguf") as f:
-            client = LLMClient(model_path=f.name)
-            ok = (client.is_pythia and client.is_free
-                  and not client.is_loaf and not client.is_bee
-                  and not client.is_databricks
-                  and client.short_name == "Pythia-70M"
-                  and client.context == 2048)
+            ok = client.is_pythia and client.is_free and client.context == 2048
             if not ok:
                 return False, (f"pythia detection failed: profile={client.prompt_profile} "
-                               f"short={client.short_name} context={client.context}")
+                               f"context={client.context}")
         soul = PetSoul(profile=None, skin="capybara")
         class DummyPythia:
-            is_bee = False
-            is_loaf = False
-            is_databricks = False
             is_pythia = True
         soul.llm = DummyPythia()
         old_random, old_choice = random.random, random.choice
@@ -836,9 +767,9 @@ def run() -> int:
             random.random, random.choice = old_random, old_choice
         if not prompt.startswith("temperament:"):
             return False, f"pythia prompt missing cue: {prompt!r}"
-        return True, f"short_name={client.short_name}; context={client.context}; prompt={prompt[:70]!r}"
+        return True, f"context={client.context}; prompt={prompt[:70]!r}"
 
-    check("Pythia-70M is selectable and gets the compact pet prompt",
+    check("Pythia-70M is the fixed bundled model and gets the compact pet prompt",
           check_pythia_model)
 
     # ------------------------------------------------- character studio data

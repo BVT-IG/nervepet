@@ -27,41 +27,15 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
-# Fixed bundled character models: LoafLM-10M (default, license: other),
-# BeeLLM-Somnia 13M (Apache-2.0), the user-requested
-# distilgpt2-finetuned-databricks Q4_K_M (Apache-2.0), and the user-requested
-# ONIX-pythia-70m Q8_0 (Apache-2.0).  They are local
-# random-text models; the fixed Chinese bank is separate and mixed in for
-# occasional Chinese.
+# The single fixed bundled dialogue model: ONIX Pythia-70M Q8_0
+# (Apache-2.0).  It is a local random-text model; the fixed Chinese bank is
+# separate and mixed in for occasional Chinese.
 _MODEL_CANDIDATES = (
-    "/usr/share/nervepet/models/LoafLM-10M-F32.gguf",
-    "~/.local/share/nervepet/models/LoafLM-10M-F32.gguf",
-    "models/LoafLM-10M-F32.gguf",
-    "/usr/share/nervepet/models/BeeLLM-13M-Somnia-Q8_0.gguf",
-    "~/.local/share/nervepet/models/BeeLLM-13M-Somnia-Q8_0.gguf",
-    "~/.local/share/nervepet/models/BeeLLM-13M-Somnia.gguf",
-    "models/BeeLLM-13M-Somnia-Q8_0.gguf",
-    "/usr/share/nervepet/models/distilgpt2-finetuned-databricks.Q4_K_M.gguf",
-    "~/.local/share/nervepet/models/distilgpt2-finetuned-databricks.Q4_K_M.gguf",
-    "models/distilgpt2-finetuned-databricks.Q4_K_M.gguf",
     "/usr/share/nervepet/models/pythia-70m-Q8_0.gguf",
     "~/.local/share/nervepet/models/pythia-70m-Q8_0.gguf",
     "models/pythia-70m-Q8_0.gguf",
 )
-MODEL_LABELS = {
-    "loaf": "LoafLM-10M",
-    "bee": "BeeLLM-13M",
-    "databricks": "DistilGPT2-82M",
-    "distilgpt2": "DistilGPT2-82M",
-    "pythia": "Pythia-70M",
-}
-_MODEL_NEEDLES = {
-    "loaf": ("loaf",),
-    "bee": ("beellm",),
-    "databricks": ("databricks", "distilgpt2"),
-    "distilgpt2": ("distilgpt2", "databricks"),
-    "pythia": ("pythia",),
-}
+_MODEL_NEEDLES = {"pythia": ("pythia",)}
 
 _SERVER_CANDIDATES = (
     "~/.local/bin/llama-server",
@@ -120,7 +94,7 @@ def _find_model(explicit: str | None) -> Path | None:
 
 
 def find_model_named(key: str) -> Path | None:
-    """Find one of the fixed bundled character models."""
+    """Find the fixed bundled dialogue model."""
     needles = _MODEL_NEEDLES.get(key.lower())
     if not needles:
         return None
@@ -204,9 +178,7 @@ class LLMClient:
                  context: int | None = None):
         self.model = _find_model(model_path)
         self._profile = prompt_profile or self._infer_profile()
-        default_context = {"loaf": 128, "databricks": 1024}.get(self._profile, 2048)
-        self._context = int(context or default_context)
-        self._label = ""
+        self._context = int(context or 2048)
         self.server = _find_server(server_path)
         self.port = 0
         self.proc: subprocess.Popen | None = None
@@ -229,16 +201,8 @@ class LLMClient:
 
     def _infer_profile(self) -> str:
         name = self.model_name.lower()
-        if "loaf" in name:
-            return "loaf"
-        if "beellm" in name or "bee" in name:
-            return "bee"
-        if "databricks" in name or "distilgpt2" in name:
-            return "databricks"
         if "pythia" in name or "onix" in name:
             return "pythia"
-        if any(part in name for part in ("qwen", "llama", "smol", "instruct", "chat")):
-            return "chat"
         return "free"
 
     @property
@@ -250,44 +214,12 @@ class LLMClient:
         return self._context
 
     @property
-    def is_bee(self) -> bool:
-        return self._profile == "bee" or "bee" in self.model_name.lower()
-
-    @property
-    def is_loaf(self) -> bool:
-        return self._profile == "loaf" or "loaf" in self.model_name.lower()
-
-    @property
-    def is_databricks(self) -> bool:
-        return self._profile == "databricks" or "databricks" in self.model_name.lower()
-
-    @property
     def is_pythia(self) -> bool:
         return self._profile == "pythia" or "pythia" in self.model_name.lower()
 
     @property
     def is_free(self) -> bool:
-        return (self._profile in ("bee", "loaf", "databricks", "pythia", "free")
-                or self.is_bee or self.is_loaf or self.is_databricks or self.is_pythia)
-
-    @property
-    def short_name(self) -> str:
-        if self._label:
-            return self._label[:32]
-        name = self.model_name.lower()
-        if "loaf" in name:
-            return "LoafLM-10M"
-        if "qwen2.5" in name:
-            return "Qwen2.5-0.5B"
-        if "qwen3" in name:
-            return "Qwen3-0.6B"
-        if "beellm" in name:
-            return "BeeLLM-13M"
-        if "databricks" in name or "distilgpt2" in name:
-            return "DistilGPT2-82M"
-        if "pythia" in name or "onix" in name:
-            return "Pythia-70M"
-        return self.model_name[:24]
+        return self._profile in ("pythia", "free") or self.is_pythia
 
     def start(self) -> bool:
         if not self.available or self._thread is not None:

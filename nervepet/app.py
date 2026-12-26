@@ -217,7 +217,6 @@ class NervePet:
 
     def _init_llm(self, enabled: bool, server_path: str | None) -> None:
         self.llm = None
-        self._llm_key = "loaf"
         self._llm_server = server_path
         self._llm_error = ""
         if enabled:
@@ -228,9 +227,9 @@ class NervePet:
             return True
         try:
             from .pet.llm import LLMClient, find_model_named
-            path = find_model_named(self._llm_key)
+            path = find_model_named("pythia")
             if path is None:
-                self._llm_error = "未找到内置模型：" + self._llm_key
+                self._llm_error = "未找到固定内置模型：Pythia-70M"
                 return False
             client = LLMClient(model_path=str(path), server_path=self._llm_server)
             if not client.available:
@@ -329,7 +328,6 @@ class NervePet:
         self._refresh_character_menus()
         self.tray.set_icon(self.skin_key)
         self._sync_autostart_label()
-        self._sync_llm_label()
 
     # --------------------------------------------------------- geometry
 
@@ -401,7 +399,6 @@ class NervePet:
             "journal": ("小宠手账", lambda _i: self.journal.toggle()),
             "studio": ("角色工坊 / 恢复站", lambda _i: self.studio.toggle()),
             "autostart": ("   开机自动启动", lambda _i: self.toggle_autostart()),
-            "llm": ("    AI 台词", lambda _i: self.toggle_llm()),
             "escape": ("逗它一跳（真实巨纤维）", lambda _i: self.escape_test()),
             "sep1": (None, None),
             "pause": ("暂停", lambda _i: self.toggle_pause()),
@@ -413,16 +410,6 @@ class NervePet:
         }
         submenus = {
             "skins": ("换装", self._skin_entries()),
-            "llm_models": ("AI 模型", [
-                ("llm_loaf", "LoafLM-10M",
-                 lambda _i: self.set_llm_model("loaf"), False),
-                ("llm_bee", "BeeLLM-13M",
-                 lambda _i: self.set_llm_model("bee"), False),
-                ("llm_distilgpt2", "DistilGPT2-82M",
-                 lambda _i: self.set_llm_model("distilgpt2"), False),
-                ("llm_pythia", "Pythia-70M",
-                 lambda _i: self.set_llm_model("pythia"), False),
-            ]),
         }
         tray = Tray(f"神经小宠 · {self.profile.name}", self.data_info, actions,
                     submenus=submenus)
@@ -472,59 +459,6 @@ class NervePet:
         self._sync_autostart_label()
         self.soul.talk("开机自动启动：" + ("已开启" if want else "已关闭"),
                        force=True)
-
-    def set_llm_model(self, key: str) -> None:
-        """Switch between the fixed bundled character models."""
-        from .pet.llm import MODEL_LABELS, find_model_named
-        path = find_model_named(key)
-        if path is None:
-            self.soul.talk("未找到内置模型：" + MODEL_LABELS.get(key, key), force=True)
-            return
-        self._llm_key = key
-        self._stop_llm()
-        if self._start_llm():
-            self._sync_llm_label()
-            self.soul.talk("AI 模型：" + self.llm.short_name, force=True)
-        else:
-            self._sync_llm_label()
-            self.soul.talk("AI 模型没启动起来：" + (self._llm_error or "未知原因"),
-                           force=True)
-
-    def toggle_llm(self) -> None:
-        """Turn the local tiny-LLM dialogue on/off at runtime."""
-        if self.llm is not None:
-            self._stop_llm()
-            self._sync_llm_label()
-            self.soul.talk("AI 台词：已关闭。", force=True)
-            return
-        if self._start_llm():
-            self._sync_llm_label()
-            self.soul.talk("AI 台词：已开启。", force=True)
-        else:
-            self._sync_llm_label()
-            self.soul.talk("AI 台词没启动起来：" + (self._llm_error or "未知原因"),
-                           force=True)
-
-    def _sync_llm_label(self) -> None:
-        try:
-            label = ("✓ " if self.llm is not None else "   ") + "AI 台词"
-            if self.llm is not None and getattr(self.llm, "short_name", ""):
-                label += "（" + self.llm.short_name + "）"
-            self.tray.set_label("llm", label)
-            self._sync_llm_model_marks()
-        except Exception:
-            pass
-
-    def _sync_llm_model_marks(self) -> None:
-        try:
-            for key, label in (
-                ("loaf", "LoafLM-10M"), ("bee", "BeeLLM-13M"),
-                ("distilgpt2", "DistilGPT2-82M"), ("pythia", "Pythia-70M"),
-            ):
-                mark = "✓ " if self._llm_key == key else "   "
-                self.tray.set_label("llm_" + key, mark + label)
-        except Exception:
-            pass
 
     def _sync_autostart_label(self) -> None:
         try:

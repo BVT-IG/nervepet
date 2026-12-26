@@ -2,7 +2,7 @@
 
 > **After the pet conversion.** The connectome simulation and the `Fly`
 > behaviour state machine are unchanged, so the two upstream-derived suites
-> below still guard them. The pet layer adds `--pettest` (40 headless checks);
+> below still guard them. The pet layer adds `--pettest` (38 headless checks);
 > it reads `Fly` state and the sim's firing rates but never drives them. See
 > the last section.
 
@@ -135,7 +135,7 @@ bit-identical to the faithful port.
 
 The pet suite verifies bounded and explainable motivation proposals, idle/body-state/carry/target/safety/energy gates, and compatibility of the legacy string-returning API. Spatial novelty selection is deterministic: it chooses the screen-edge waypoint whose nearest saved exploration episode is farthest away. A successful explore catch stores the reached scene coordinate; an expired self-started play attempt applies a small negative feedback; user return/carry interruption does not count as failure. None of these checks changes the upstream connectome or body parity boundary.
 
-## Pet layer: `--pettest` — 40 headless checks
+## Pet layer: `--pettest` — 38 headless checks
 
 The pet layer is new, so it gets its own suite rather than changing the
 upstream parity suites. It is deterministic, needs no display and no GTK:
@@ -153,4 +153,4 @@ upstream parity suites. It is deterministic, needs no display and no GTK:
 What the suite deliberately does **not** cover: compositor stacking, XShape
 input regions, pointer grabs, tray icons, the journal GTK window, or starting a
 real local LLM server. Those still require a live desktop or an installed
-LoafLM-10M / BeeLLM-13M / DistilGPT2-82M / Pythia-70M model, as they did in the original port.
+Pythia-70M model, as they did in the original port.

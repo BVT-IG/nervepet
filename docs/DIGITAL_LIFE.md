@@ -212,7 +212,7 @@ The current CI runs:
 python3 tools/entropy_report.py --check --max 60
 ```
 
-The 40 headless pet checks include bounded intention gates, spatial exploration
+The 38 headless pet checks include bounded intention gates, spatial exploration
 memory, feedback after missed autonomous play, personality-dependent idle
 micro-animation, compact prompt grounding, and a deterministic six-hour
 life-state replay. Headless tests do not replace live desktop testing or

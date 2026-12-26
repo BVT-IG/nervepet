@@ -30,11 +30,11 @@ connecting a real connectome simulation to an interactive application.
 - **Observable science.** The brain window shows 23,210 reconstructed soma
   positions. Clicking a region injects current into the nearest circuit
   neurons; clicking GF makes the pet escape through the real pathway.
-- **Local, private, text-only AI.** Four fixed text models, LoafLM-10M, BeeLLM-Somnia 13M,
-  DistilGPT2-82M and Pythia-70M, run through a bundled `llama-server`. Output is only text
-  bubbles and a local journal: no audio generation, speech synthesis, or playback.
-  A compact trait/mood cue keeps each tiny model grounded in its current inner state. There is no model import,
-  no ONNX, no telemetry, no account, and no external network access (model requests use localhost only).
+- **Local, private, text-only AI.** One fixed text model, Pythia-70M, runs through a
+  bundled `llama-server`. Output is only text bubbles and a local journal: no audio
+  generation, speech synthesis, or playback. A compact trait/mood cue keeps the model
+  grounded in its current inner state. There is no model import, no ONNX, no telemetry,
+  no account, and no external network access (model requests use localhost only).
 - **A body worth looking at.** Built-in characters 咕咕 and 初代小飞 are drawn
   procedurally with cairo. Blinks, breathing, and subtle idle posture now reflect
   the pet's learned curiosity, caution, playfulness, and stress. Custom characters
@@ -48,7 +48,7 @@ connecting a real connectome simulation to an interactive application.
   appear after sustained inactivity and safety/energy gates. Exploration targets
   favor locations far from remembered discoveries; only play and explore are
   currently autonomous actions, and the 668-neuron circuit still owns movement.
-- **Reproducible checks.** Two upstream-derived simulation suites plus 40
+- **Reproducible checks.** Two upstream-derived simulation suites plus 38
   headless pet tests protect the neural/body parity and the interaction layer.
 
 ## Quick start
@@ -74,7 +74,7 @@ workflow.
 
 Release artifacts, when published, are available on the
 [Releases](https://github.com/BVT-IG/nervepet/releases) page. To build
-the single `.deb` locally (it bundles the four GGUF models and `llama-server`):
+the single `.deb` locally (it bundles the one GGUF model and `llama-server`):
 
 ```sh
 ./packaging/build_linux.sh
@@ -95,17 +95,14 @@ package does, under the notices in [docs/AI_DIALOGUE.md](docs/AI_DIALOGUE.md).
 | Tray → Brain | Open the live connectome viewer; click to stimulate. |
 | Tray → Journal | Open the local journal and live neural readouts. |
 | Tray → Character Studio | Build a custom character from parts; manage recovery. |
-| Tray → AI Models | Switch between LoafLM-10M, BeeLLM-13M, DistilGPT2-82M and Pythia-70M. |
-| Tray → AI Dialogue | Toggle local AI dialogue at runtime. |
 
 Useful flags:
 
 ```sh
-./run.sh --no-llm          # force the fixed Chinese dialogue bank
 ./run.sh --brain           # open the brain window at startup
 ./run.sh --skin fly        # start with 初代小飞
 ./run.sh --skin capybara   # start with 咕咕
-./run.sh --pettest         # headless companion checks (40)
+./run.sh --pettest         # headless companion checks (38)
 ```
 
 ## How it works
@@ -152,18 +149,15 @@ carried), but it does not choose "escape now" for the circuit.
 The dialogue layer is intentionally separate from the body:
 
 - AI chooses **what to say**, never what the body does.
-- With AI enabled, roughly 75% of speech is free model output and 25% comes
-  from the fixed Chinese bank. When AI is off or unavailable, the fixed bank
-  is the fallback.
+- AI dialogue is fixed and starts automatically. Roughly 75% of speech is free
+  Pythia-70M output and 25% comes from the fixed Chinese bank. When the model
+  is unavailable, the fixed bank is the fallback.
 - A custom character can add a flat list of extra lines. Those lines join the
   same fixed-line pool and are drawn with equal probability; the shared 200+
   lines remain reachable.
-- Models are fixed and bundled in the release package: LoafLM-10M (default,
-  license `other`, project owner confirmed use), BeeLLM-Somnia 13M
-  (Apache-2.0), the user-requested DistilGPT2-82M
-  (`distilgpt2-finetuned-databricks` Q4_K_M, Apache-2.0), and the
-  user-requested Pythia-70M (ONIX `pythia-70m-Q8_0`, Apache-2.0), all run by
-  llama.cpp on `127.0.0.1`.
+- The single fixed model is Pythia-70M (ONIX `pythia-70m-Q8_0`, Apache-2.0,
+  context 2048), bundled with the package and run by llama.cpp on
+  `127.0.0.1`. The tray has no AI dialogue toggle and no AI model submenu.
 - The AI does not write to the simulation, drive legs or wings, or trigger GF.
   No telemetry is sent anywhere.
 
@@ -226,7 +220,7 @@ characters go to a bounded recovery station (12 items / 8 MB). See
 ```sh
 ./run.sh --simtest          # 6 circuit invariants
 ./run.sh --behaviortest     # 21 simulation-to-body checks
-./run.sh --pettest          # 40 headless pet checks
+./run.sh --pettest          # 38 headless pet checks
 python3 tools/entropy_report.py --check --max 60
 python3 tools/bench_runtime.py
 ```
@@ -300,10 +294,8 @@ upstream/             # untouched macOS reference implementation
 - **Code:** MIT; see [LICENSE](LICENSE).
 - **FlyWire-derived data:** CC BY-NC 4.0; see
   [DATA_LICENSE.md](DATA_LICENSE.md) and `upstream/data/`.
-- **Dialogue models:** LoafLM-10M (`other`; project owner confirmed use),
-  BeeLLM-Somnia 13M (Apache-2.0), DistilGPT2-82M
-  (`distilgpt2-finetuned-databricks` Q4_K_M, Apache-2.0), and Pythia-70M
-  (ONIX `pythia-70m-Q8_0`, Apache-2.0). llama.cpp is MIT. Details and notices are in
+- **Dialogue model:** Pythia-70M (ONIX `pythia-70m-Q8_0`, Apache-2.0).
+  llama.cpp is MIT. Details and notices are in
   [docs/AI_DIALOGUE.md](docs/AI_DIALOGUE.md).
 
 If you use this work, please cite the FlyWire publications:

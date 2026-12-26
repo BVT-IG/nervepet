@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0 — 2026-12-26
+
+### Fixed Pythia-only package
+
+- Bundle only Pythia-70M; remove LoafLM-10M, BeeLLM-Somnia 13M and DistilGPT2-82M from the package and code paths.
+- Hide the tray AI dialogue toggle and AI model submenu; AI dialogue is now fixed and starts automatically.
+- Remove model switching code and the model menu; keep only the fixed Pythia prompt path.
+- Update README, Chinese README, architecture, design, parity, packaging and AI docs.
+- Reduce headless checks to 38 with the Pythia-only test set.
+
 ## 1.6.1 — 2026-12-24
 
 ### DistilGPT2 label and compatibility
